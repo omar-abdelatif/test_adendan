@@ -24,6 +24,7 @@ Route::prefix('subscribers')->controller(MembersController::class)->group(functi
 });
 
 Route::prefix('reports')->controller(MemberReportsController::class)->group(function () {
+    Route::get('members', 'members')->name('reports.members');
     Route::get('age', 'ages')->name('reports.age');
     Route::get('jobs', 'jobs')->name('reports.jobs');
     Route::get('location', 'locations')->name('reports.location');

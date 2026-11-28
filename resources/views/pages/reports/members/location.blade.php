@@ -2,18 +2,17 @@
     $top = \App\Models\Subscribers::query()->billable()->whereNotNull('address')->where('address', '!=', '')
         ->selectRaw('address, COUNT(*) AS total')->groupBy('address')->orderByDesc('total')->limit(10)->pluck('total', 'address');
     $max = max(1, $top->max() ?? 1);
-    $results = $locations ?? collect();
+    $results = $location['locations'];
+    $locationKey = $location['locationKey'];
+    $message = $location['message'];
     $phone = fn ($n) => $n ? '0'.ltrim((string) $n, '0') : '—';
 @endphp
-@extends('layouts.master')
-@section('title', 'تقرير السكن')
-@section('content')
-    <x-nb.page title="تقرير السكن" subtitle="الأعضاء ساكنين فين، عشان التواصل والمناسبات" :crumbs="['التقارير']" />
 
     <div class="nb-split">
         <div class="nb-stack">
             <x-nb.card title="بحث بالمنطقة" icon="search">
-                <form action="{{ route('reports.location') }}" method="GET" class="nb-row" style="align-items: flex-end">
+                <form action="{{ route('reports.members') }}" method="GET" class="nb-row" style="align-items: flex-end">
+                    <input type="hidden" name="tab" value="location">
                     <x-nb.field label="المنطقة أو العنوان" name="address" :value="$locationKey ?? null" placeholder="مثلاً: عين شمس" style="width: 280px" />
                     <x-nb.button type="submit" icon="search">بحث</x-nb.button>
                 </form>
@@ -45,7 +44,7 @@
             <div class="nb-bars">
                 @foreach ($top as $place => $total)
                     <div class="nb-bars__row">
-                        <a href="{{ route('reports.location', ['address' => $place]) }}">{{ $place }}</a>
+                        <a href="{{ route('reports.members', ['tab' => 'location', 'address' => $place]) }}">{{ $place }}</a>
                         <span class="nb-bars__track"><span style="width: {{ round($total / $max * 100) }}%"></span></span>
                         <span class="nb-bars__value">{{ number_format($total) }}</span>
                     </div>
@@ -53,4 +52,3 @@
             </div>
         </x-nb.card>
     </div>
-@endsection

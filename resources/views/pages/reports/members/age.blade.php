@@ -10,17 +10,16 @@
         ->groupBy('band')->pluck('total', 'band');
     $names = [1 => 'أقل من 25', 2 => '25 – 34', 3 => '35 – 44', 4 => '45 – 54', 5 => '55 – 64', 6 => '65 فأكتر'];
     $max = max(1, $bands->max() ?? 1);
-    $results = $ages ?? collect();
+    $results = $age['ages'];
+    $ageKey = $age['ageKey'];
+    $message = $age['message'];
 @endphp
-@extends('layouts.master')
-@section('title', 'تقرير السن')
-@section('content')
-    <x-nb.page title="تقرير السن" subtitle="الأعضاء حسب سنة الميلاد، وتوزيعهم على الأعمار" :crumbs="['التقارير']" />
 
     <div class="nb-split">
         <div class="nb-stack">
             <x-nb.card title="بحث بسنة الميلاد" icon="search">
-                <form action="{{ route('reports.age') }}" method="GET" class="nb-row" style="align-items: flex-end">
+                <form action="{{ route('reports.members') }}" method="GET" class="nb-row" style="align-items: flex-end">
+                    <input type="hidden" name="tab" value="age">
                     <x-nb.field label="سنة الميلاد" name="birthdate" type="number" min="1900" :max="now()->year" :value="$ageKey ?? null" placeholder="مثلاً 1985" style="width: 220px" />
                     <x-nb.button type="submit" icon="search">بحث</x-nb.button>
                 </form>
@@ -60,4 +59,3 @@
             </div>
         </x-nb.card>
     </div>
-@endsection

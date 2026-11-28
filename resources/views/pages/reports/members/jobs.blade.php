@@ -2,18 +2,17 @@
     $top = \App\Models\Subscribers::query()->billable()->whereNotNull('job')->where('job', '!=', '')
         ->selectRaw('job, COUNT(*) AS total')->groupBy('job')->orderByDesc('total')->limit(10)->pluck('total', 'job');
     $max = max(1, $top->max() ?? 1);
-    $results = $jobs ?? collect();
+    $results = $jobs['jobs'];
+    $keyword = $jobs['keyword'];
+    $message = $jobs['message'];
     $phone = fn ($n) => $n ? '0'.ltrim((string) $n, '0') : '—';
 @endphp
-@extends('layouts.master')
-@section('title', 'تقرير الوظائف')
-@section('content')
-    <x-nb.page title="تقرير الوظائف" subtitle="المهن والوظائف بتاعة الأعضاء" :crumbs="['التقارير']" />
 
     <div class="nb-split">
         <div class="nb-stack">
             <x-nb.card title="بحث بالوظيفة" icon="search">
-                <form action="{{ route('reports.jobs') }}" method="GET" class="nb-row" style="align-items: flex-end">
+                <form action="{{ route('reports.members') }}" method="GET" class="nb-row" style="align-items: flex-end">
+                    <input type="hidden" name="tab" value="jobs">
                     <x-nb.field label="الوظيفة" name="search" type="search" :value="$keyword ?? null" placeholder="مثلاً: مهندس" style="width: 280px" />
                     <x-nb.button type="submit" icon="search">بحث</x-nb.button>
                 </form>
@@ -46,7 +45,7 @@
             <div class="nb-bars">
                 @foreach ($top as $job => $total)
                     <div class="nb-bars__row">
-                        <a href="{{ route('reports.jobs', ['search' => $job]) }}">{{ $job }}</a>
+                        <a href="{{ route('reports.members', ['tab' => 'jobs', 'search' => $job]) }}">{{ $job }}</a>
                         <span class="nb-bars__track"><span style="width: {{ round($total / $max * 100) }}%"></span></span>
                         <span class="nb-bars__value">{{ number_format($total) }}</span>
                     </div>
@@ -54,4 +53,3 @@
             </div>
         </x-nb.card>
     </div>
-@endsection

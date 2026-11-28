@@ -180,12 +180,29 @@ class ProfileChangesTest extends TestCase
         $this->assertSame('إنتساب', $member->fresh()->membership_type);
     }
 
+    public function test_where_members_live_their_ages_and_jobs_are_tabs_of_one_page(): void
+    {
+        $this->actingAsStaff('التقارير', 'المستخدمين');
+        Subscribers::factory()->create(['name' => 'سيد مهندس', 'job' => 'مهندس', 'address' => 'أسوان']);
+
+        $this->get('/admin/reports/members?tab=jobs&search=مهندس')
+            ->assertOk()
+            ->assertSee('السكن والسن والوظائف')
+            ->assertSee('وظيفة «مهندس»')
+            ->assertSee('سيد مهندس');
+
+        // The old report links open the matching tab with their search.
+        $this->get('/admin/reports/jobs?search=مهندس')->assertRedirect(route('reports.members', ['tab' => 'jobs', 'search' => 'مهندس']));
+        $this->get('/admin/reports/location?address=أسوان')->assertRedirect(route('reports.members', ['tab' => 'location', 'address' => 'أسوان']));
+        $this->get('/admin/reports/age')->assertRedirect(route('reports.members', ['tab' => 'age']));
+    }
+
     public function test_member_report_pages_render(): void
     {
         $this->actingAsStaff('التقارير', 'المستخدمين');
         Subscribers::factory()->create(['job' => 'مهندس', 'birthdate' => '1990-05-01', 'address' => 'أسوان']);
 
-        foreach (['reports/jobs?search=مهندس', 'reports/jobs', 'reports/age?birthdate=1990-01-01', 'reports/location?address=أسوان', 'reports/incomplete', 'reports/associates', 'reports/subscribers_data', 'users/update_requests'] as $page) {
+        foreach (['reports/members?tab=jobs&search=مهندس', 'reports/members', 'reports/members?tab=age&birthdate=1990-01-01', 'reports/members?tab=location&address=أسوان', 'reports/incomplete', 'reports/associates', 'reports/subscribers_data', 'users/update_requests'] as $page) {
             $this->get('/admin/'.$page)->assertOk();
         }
     }

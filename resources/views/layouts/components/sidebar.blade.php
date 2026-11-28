@@ -2,8 +2,7 @@
     $user = Auth::user();
     $on = fn (string ...$routes) => request()->routeIs(...$routes) ? 'is-active' : '';
     $reports = [
-        'reports.safe' => 'الخزنة',
-        'bankTransactios' => 'البنك',
+        'reports.accounts' => 'الخزنة والبنك والأونلاين',
         'reports.subscriptions' => 'الإشتراكات',
         'reports.search' => 'متأخرات الإشتراك',
         'reports.innerDonations' => 'التبرعات الداخلية',
@@ -12,9 +11,7 @@
         'reports.subscribersData' => 'بيانات للمراجعة',
         'reports.incompete' => 'البيانات الناقصة',
         'reports.associates' => 'المنتسبين',
-        'reports.location' => 'السكن',
-        'reports.age' => 'السن',
-        'reports.jobs' => 'الوظائف',
+        'reports.members' => 'السكن والسن والوظائف',
     ];
     $staff = ['user.index' => 'المستخدمين', 'roles.index' => 'الأدوار', 'permissions.index' => 'الصلاحيات'];
 @endphp

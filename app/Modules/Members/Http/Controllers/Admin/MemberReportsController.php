@@ -13,19 +13,33 @@ class MemberReportsController extends Controller
         $this->middleware('permission:التقارير');
     }
 
+    /** Where members live, their ages and their jobs: one page, a tab each. */
+    public function members(Request $request)
+    {
+        $tab = in_array($request->query('tab'), ['location', 'age', 'jobs'], true) ? $request->query('tab') : 'location';
+
+        return view('pages.reports.members', [
+            'tab' => $tab,
+            'location' => $this->reports->byAddress($request->input('address')),
+            'age' => $this->reports->byBirthYear($request->input('birthdate')),
+            'jobs' => $this->reports->byJob($request->input('search')),
+        ]);
+    }
+
+    /** Old links open the matching tab, with their search. */
     public function jobs(Request $request)
     {
-        return view('pages.reports.jobs', $this->reports->byJob($request->input('search')));
+        return redirect()->route('reports.members', ['tab' => 'jobs', ...$request->only('search')]);
     }
 
     public function ages(Request $request)
     {
-        return view('pages.reports.age', $this->reports->byBirthYear($request->input('birthdate')));
+        return redirect()->route('reports.members', ['tab' => 'age', ...$request->only('birthdate')]);
     }
 
     public function locations(Request $request)
     {
-        return view('pages.reports.address', $this->reports->byAddress($request->input('address')));
+        return redirect()->route('reports.members', ['tab' => 'location', ...$request->only('address')]);
     }
 
     public function associates()
