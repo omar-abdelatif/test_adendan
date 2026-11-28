@@ -62,7 +62,7 @@ class ApplyProfileChanges
     /**
      * Staff review the app request in a form and may correct it before approving.
      *
-     * @param  array{name?: ?string, address?: ?string, mobile_no?: ?string, ssn?: ?string, job_title?: ?string, birthdate?: ?string}  $reviewed
+     * @param  array{name?: ?string, address?: ?string, mobile_no?: ?string, ssn?: ?string, job_title?: ?string, birthdate?: ?string, membership_type?: ?string}  $reviewed
      */
     public function fromApp(int $memberId, array $reviewed): Subscribers
     {
@@ -79,6 +79,7 @@ class ApplyProfileChanges
                 'ssn' => $reviewed['ssn'] ?? null,
                 'job' => $reviewed['job_title'] ?? null,
                 'birthdate' => $reviewed['birthdate'] ?? null,
+                'membership_type' => $reviewed['membership_type'] ?? null,
             ], fn ($value) => $value !== null && $value !== ''));
             UserUpdateStaging::where('member_id', $member->member_id)->delete();
 

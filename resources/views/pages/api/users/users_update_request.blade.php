@@ -1,6 +1,6 @@
 @php
     $members = \App\Models\Subscribers::whereIn('member_id', $requests->pluck('member_id'))->get()->keyBy('member_id');
-    $fields = ['name' => ['الاسم', 'name'], 'address' => ['العنوان', 'address'], 'mobile_no' => ['رقم الهاتف', 'mobile_no'], 'ssn' => ['الرقم القومي', 'ssn'], 'birth_date' => ['تاريخ الميلاد', 'birthdate'], 'job_title' => ['المهنة', 'job']];
+    $fields = ['name' => ['الاسم', 'name'], 'address' => ['العنوان', 'address'], 'mobile_no' => ['رقم الهاتف', 'mobile_no'], 'ssn' => ['الرقم القومي', 'ssn'], 'birth_date' => ['تاريخ الميلاد', 'birthdate'], 'job_title' => ['المهنة', 'job'], 'membership_type' => ['نوع العضوية', 'membership_type']];
 @endphp
 @extends('layouts.master')
 @section('title', 'طلبات تحديث البيانات')
@@ -42,6 +42,7 @@
                             <input type="hidden" name="address" value="{{ $request->address }}">
                             <input type="hidden" name="job_title" value="{{ $request->job_title }}">
                             <input type="hidden" name="birthdate" value="{{ $request->birth_date }}">
+                            <input type="hidden" name="membership_type" value="{{ $request->membership_type }}">
                             <x-nb.button type="submit" icon="check">موافقة وتحديث الملف</x-nb.button>
                         </form>
                     </x-slot:footer>

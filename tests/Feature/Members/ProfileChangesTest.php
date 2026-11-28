@@ -164,6 +164,22 @@ class ProfileChangesTest extends TestCase
         $this->assertSame(0, UserUpdateStaging::count());
     }
 
+    public function test_membership_type_can_be_requested_and_approved(): void
+    {
+        $member = Subscribers::factory()->create(['membership_type' => 'عامل']);
+        Sanctum::actingAs($member);
+
+        $this->putJson('/api/user/update', ['membership_type' => 'غير ذلك'])
+            ->assertStatus(422)->assertJsonPath('errors.membership_type.0', 'نوع العضوية لازم يكون عامل أو إنتساب');
+        $this->putJson('/api/user/update', ['membership_type' => 'إنتساب'])->assertOk();
+        $this->assertSame('إنتساب', UserUpdateStaging::sole()->membership_type);
+
+        $this->actingAsStaff('المستخدمين');
+        $this->get('/admin/users/update_requests')->assertOk()->assertSee('نوع العضوية');
+        $this->postJson('/admin/users/update_request', ['member_id' => $member->member_id, 'membership_type' => 'إنتساب'])->assertOk();
+        $this->assertSame('إنتساب', $member->fresh()->membership_type);
+    }
+
     public function test_member_report_pages_render(): void
     {
         $this->actingAsStaff('التقارير', 'المستخدمين');

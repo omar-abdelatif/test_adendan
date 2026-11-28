@@ -11,6 +11,7 @@ class UserUpdateStaging extends Model
         'member_id',
         'address',
         'mobile_no',
+        'membership_type',
         'ssn',
         'birth_date',
         'job_title',

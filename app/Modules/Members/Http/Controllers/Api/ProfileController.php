@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Validator;
 /** Mobile app: a member asks staff to correct their data (staff approve it in the dashboard). */
 class ProfileController extends Controller
 {
+    /** The choices staff use in the dashboard. */
+    public const MEMBERSHIP_TYPES = ['عامل', 'إنتساب'];
+
     /** Request field => the member's column it changes. */
     private const COLUMNS = [
         'name' => 'name',
@@ -20,6 +23,7 @@ class ProfileController extends Controller
         'ssn' => 'ssn',
         'birth_date' => 'birthdate',
         'job_title' => 'job',
+        'membership_type' => 'membership_type',
     ];
 
     /**
@@ -46,10 +50,12 @@ class ProfileController extends Controller
             'ssn' => ['nullable', 'digits:14'],
             'birth_date' => ['nullable', 'date'],
             'job_title' => ['nullable', 'string', 'max:255'],
+            'membership_type' => ['nullable', 'in:'.implode(',', self::MEMBERSHIP_TYPES)],
         ], [
             'mobile_no.regex' => 'رقم الهاتف غير صحيح، اكتب 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015',
             'ssn.digits' => 'الرقم القومي لازم يكون 14 رقم',
             'birth_date.date' => 'تاريخ الميلاد غير صحيح',
+            'membership_type.in' => 'نوع العضوية لازم يكون عامل أو إنتساب',
             '*.max' => 'النص طويل جدًا',
         ]);
         if ($validator->fails()) {

@@ -70,7 +70,7 @@ class ProfileChangesController extends Controller
     public function appRequests()
     {
         return view('pages.api.users.users_update_request', [
-            'requests' => UserUpdateStaging::select('id', 'member_id', 'name', 'address', 'mobile_no', 'ssn', 'job_title', 'birth_date', 'created_at')->latest('id')->get(),
+            'requests' => UserUpdateStaging::select('id', 'member_id', 'name', 'address', 'mobile_no', 'ssn', 'job_title', 'membership_type', 'birth_date', 'created_at')->latest('id')->get(),
         ]);
     }
 
@@ -89,6 +89,7 @@ class ProfileChangesController extends Controller
             'ssn' => ['nullable', 'digits:14'],
             'job_title' => ['nullable', 'string', 'max:255'],
             'birthdate' => ['nullable', 'date'],
+            'membership_type' => ['nullable', 'in:عامل,إنتساب'],
         ], [
             'mobile_no.regex' => 'رقم الهاتف في الطلب غير صحيح',
             'ssn.digits' => 'الرقم القومي في الطلب لازم يكون 14 رقم',

@@ -11,6 +11,7 @@ use App\Modules\Finance\Domain\Enums\OnlineStatus;
 use App\Modules\Finance\Domain\Exceptions\FinanceException;
 use App\Modules\Finance\Http\Requests\PaymobCheckoutRequest;
 use App\Modules\Shared\Domain\Money;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -40,7 +41,14 @@ class PaymentsController extends Controller
             );
         } catch (FinanceException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
-        } catch (RuntimeException) {
+        } catch (QueryException $e) {
+            // A database problem (a missing migration, say) is ours, not Paymob's.
+            report($e);
+
+            return response()->json(['message' => 'حصلت مشكلة عندنا في تسجيل الدفع، جرّب تاني بعد شوية'], 500);
+        } catch (RuntimeException $e) {
+            report($e);
+
             return response()->json(['message' => 'خدمة الدفع مش متاحة دلوقتي، جرّب تاني بعد شوية'], 502);
         }
 
