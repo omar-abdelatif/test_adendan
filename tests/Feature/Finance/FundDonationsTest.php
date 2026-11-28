@@ -25,7 +25,7 @@ class FundDonationsTest extends TestCase
 
     private function balance(Account $account, Fund $fund): int
     {
-        return app(Treasury::class)->balance($account, $fund)->toPounds();
+        return app(Treasury::class)->balance($account, $fund);
     }
 
     private function give(Donators $donor, array $data = [], string $fund = 'sponsorship')

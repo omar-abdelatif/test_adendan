@@ -44,8 +44,8 @@ class DashboardOverview
             ->whereDate('payment_date', now()->toDateString());
 
         return [
-            'safe' => $this->treasury->balance(Account::Safe)->toPounds(),
-            'bank' => $this->treasury->balance(Account::Bank)->toPounds(),
+            'safe' => $this->treasury->balance(Account::Safe),
+            'bank' => $this->treasury->balance(Account::Bank),
             'today' => (int) (clone $today)->sum('amount'),
             'todayCount' => (clone $today)->count(),
         ];

@@ -19,16 +19,22 @@ use Illuminate\Support\Facades\DB;
  */
 class Treasury
 {
-    public function balance(Account $account, Fund $fund = Fund::General): Money
+    /**
+     * The balance in whole pounds. It can be negative: expenses may overdraw
+     * the safe (debit with $allowOverdraft), so it is not a Money, which
+     * cannot be negative.
+     */
+    public function balance(Account $account, Fund $fund = Fund::General): int
     {
-        return Money::pounds($this->row($account, $fund, lock: false)->amount);
+        return (int) $this->row($account, $fund, lock: false)->amount;
     }
 
     public function credit(Account $account, Money $amount, Fund $fund = Fund::General): void
     {
         DB::transaction(function () use ($account, $amount, $fund) {
             $row = $this->row($account, $fund, lock: true);
-            $row->update(['amount' => Money::pounds($row->amount)->plus($amount)->toPounds()]);
+            // Plain integers, so crediting an overdrawn balance works too.
+            $row->update(['amount' => (int) $row->amount + $amount->toPounds()]);
         });
     }
 

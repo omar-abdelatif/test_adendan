@@ -52,6 +52,15 @@ class DashboardHomeTest extends TestCase
             ->assertSee('منى عوض');
     }
 
+    public function test_the_dashboard_opens_when_the_safe_is_overdrawn(): void
+    {
+        $this->actingAsStaff('التقارير', 'المشتركين');
+        TotalSafe::query()->delete();
+        TotalSafe::create(['amount' => -750, 'fund' => 'general']);
+
+        $this->get('/admin/dashboard/main')->assertOk()->assertSee('750');
+    }
+
     public function test_staff_without_report_access_do_not_see_money(): void
     {
         $this->actingAsStaff('المشتركين');

@@ -54,10 +54,10 @@ class FundsTest extends TestCase
 
         $treasury = app(Treasury::class);
         $this->assertSame('sponsorship', $transaction->fund);
-        $this->assertSame(700, $treasury->balance(Account::Safe, Fund::Sponsorship)->toPounds());
-        $this->assertSame(0, $treasury->balance(Account::Safe, Fund::NewTombs)->toPounds());
+        $this->assertSame(700, $treasury->balance(Account::Safe, Fund::Sponsorship));
+        $this->assertSame(0, $treasury->balance(Account::Safe, Fund::NewTombs));
         // The association's safe is the row it always was, untouched.
-        $this->assertSame(1000, $treasury->balance(Account::Safe)->toPounds());
+        $this->assertSame(1000, $treasury->balance(Account::Safe));
         $this->assertSame(1000, (int) TotalSafe::orderBy('id')->first()->amount);
     }
 
@@ -73,8 +73,8 @@ class FundsTest extends TestCase
             $this->assertStringContainsString('المقابر الجديدة', $e->getMessage());
         }
 
-        $this->assertSame(200, app(Treasury::class)->balance(Account::Safe, Fund::NewTombs)->toPounds());
-        $this->assertSame(1000, app(Treasury::class)->balance(Account::Safe)->toPounds());
+        $this->assertSame(200, app(Treasury::class)->balance(Account::Safe, Fund::NewTombs));
+        $this->assertSame(1000, app(Treasury::class)->balance(Account::Safe));
     }
 
     public function test_a_transfer_stays_inside_its_fund(): void
@@ -84,10 +84,10 @@ class FundsTest extends TestCase
         app(TransferFunds::class)->handle(Account::Safe, Account::Bank, Money::pounds(400), UploadedFile::fake()->image('proof.jpg'), now(), Fund::Sponsorship);
 
         $treasury = app(Treasury::class);
-        $this->assertSame(500, $treasury->balance(Account::Safe, Fund::Sponsorship)->toPounds());
-        $this->assertSame(400, $treasury->balance(Account::Bank, Fund::Sponsorship)->toPounds());
-        $this->assertSame(1000, $treasury->balance(Account::Safe)->toPounds());
-        $this->assertSame(500, $treasury->balance(Account::Bank)->toPounds());
+        $this->assertSame(500, $treasury->balance(Account::Safe, Fund::Sponsorship));
+        $this->assertSame(400, $treasury->balance(Account::Bank, Fund::Sponsorship));
+        $this->assertSame(1000, $treasury->balance(Account::Safe));
+        $this->assertSame(500, $treasury->balance(Account::Bank));
         $this->assertSame(2, PaymentTransaction::inFund(Fund::Sponsorship)->where('transaction_type', TransactionType::Transfer->value)->count());
         $this->assertStringContainsString('الكفالة', PaymentTransaction::latest('id')->first()->item);
     }

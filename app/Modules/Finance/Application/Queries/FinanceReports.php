@@ -75,7 +75,7 @@ class FinanceReports
                 ->whereIn('transaction_type', TransactionType::subscriptionValues())->sum('amount'),
             'withdrawalsAmount' => $safe()->whereIn('transaction_cat', Direction::outValues())->sum('amount'),
             // The running balance every withdrawal is checked against.
-            'netSafeAmount' => $this->treasury->balance(Account::Safe)->toPounds(),
+            'netSafeAmount' => $this->treasury->balance(Account::Safe),
         ];
     }
 
@@ -91,7 +91,7 @@ class FinanceReports
 
         return [
             'transactions' => $transactions,
-            'bankAmount' => $this->treasury->balance(Account::Bank)->toPounds(),
+            'bankAmount' => $this->treasury->balance(Account::Bank),
         ];
     }
 

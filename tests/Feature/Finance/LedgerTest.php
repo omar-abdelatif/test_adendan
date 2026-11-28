@@ -40,14 +40,14 @@ class LedgerTest extends TestCase
 
         $this->assertSame('ايداع', $transaction->transaction_cat);
         $this->assertSame('safe', $transaction->account);
-        $this->assertSame(1300, app(Treasury::class)->balance(Account::Safe)->toPounds());
+        $this->assertSame(1300, app(Treasury::class)->balance(Account::Safe));
     }
 
     public function test_a_withdrawal_debits_the_account(): void
     {
         app(Ledger::class)->record($this->entry(Direction::Out, 200, Account::Bank));
 
-        $this->assertSame(300, app(Treasury::class)->balance(Account::Bank)->toPounds());
+        $this->assertSame(300, app(Treasury::class)->balance(Account::Bank));
     }
 
     public function test_a_withdrawal_larger_than_the_balance_is_refused_and_nothing_is_written(): void
@@ -60,7 +60,7 @@ class LedgerTest extends TestCase
         }
 
         $this->assertSame(0, PaymentTransaction::count());
-        $this->assertSame(1000, app(Treasury::class)->balance(Account::Safe)->toPounds());
+        $this->assertSame(1000, app(Treasury::class)->balance(Account::Safe));
     }
 
     public function test_an_expense_may_overdraw_when_allowed(): void
@@ -70,11 +70,22 @@ class LedgerTest extends TestCase
         $this->assertSame(-200, (int) TotalSafe::first()->amount);
     }
 
+    public function test_an_overdrawn_safe_can_be_read_and_credited_again(): void
+    {
+        app(Ledger::class)->record($this->entry(Direction::Out, 1200), allowOverdraft: true);
+
+        // Reading it used to throw "Money cannot be negative." and broke the dashboard.
+        $this->assertSame(-200, app(Treasury::class)->balance(Account::Safe));
+
+        app(Ledger::class)->record($this->entry(Direction::In, 500));
+        $this->assertSame(300, app(Treasury::class)->balance(Account::Safe));
+    }
+
     public function test_an_online_payment_moves_no_balance(): void
     {
         app(Ledger::class)->record($this->entry(Direction::In, 100, account: null));
 
-        $this->assertSame(1000, app(Treasury::class)->balance(Account::Safe)->toPounds());
+        $this->assertSame(1000, app(Treasury::class)->balance(Account::Safe));
         $this->assertNull(PaymentTransaction::sole()->account);
     }
 }

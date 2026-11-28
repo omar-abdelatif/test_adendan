@@ -81,8 +81,8 @@ class FundViews
         $real = $transactions->where('transaction_type', '!=', TransactionType::Transfer->value);
 
         return [
-            'safe' => $this->treasury->balance(Account::Safe, $fund)->toPounds(),
-            'bank' => $this->treasury->balance(Account::Bank, $fund)->toPounds(),
+            'safe' => $this->treasury->balance(Account::Safe, $fund),
+            'bank' => $this->treasury->balance(Account::Bank, $fund),
             'month' => $month,
             'transactions' => $transactions,
             'in' => (int) $real->where('transaction_cat', Direction::In->value)->sum('amount'),
