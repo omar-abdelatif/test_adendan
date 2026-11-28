@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->name('site.')->controller(PublicDirectoryController::class)->group(function () {
     Route::get('search', 'searchPage')->name('search');
-    Route::get('workers/all', 'workersPage')->name('workers');
 });
 
 Route::middleware('api')->prefix('api')->controller(PublicDirectoryController::class)->group(function () {

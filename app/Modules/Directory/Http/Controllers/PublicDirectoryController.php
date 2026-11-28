@@ -23,11 +23,6 @@ class PublicDirectoryController extends Controller
         ]);
     }
 
-    public function workersPage()
-    {
-        return view('frontend.pages.workers', $this->directory->workersByCraft());
-    }
-
     public function tombs(): JsonResponse
     {
         return response()->json(Tombs::with('regionRecord')->orderBy('name')->get());

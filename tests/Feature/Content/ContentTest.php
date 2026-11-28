@@ -78,11 +78,14 @@ class ContentTest extends TestCase
         News::factory()->count(3)->create();
         $committee = AssociationCommittes::create(['name' => 'لجنة', 'boss' => 'رئيس', 'description' => 'وصف', 'tasks' => 'مهام']);
 
-        foreach (['/', '/all_news', '/board_members', '/assossiation_committees', "/assossiation_committees/assossiation_details/{$committee->id}", '/search', '/workers/all', '/about', '/contact_us', '/donate_page'] as $page) {
+        foreach (['/', '/all_news', '/board_members', '/assossiation_committees', "/assossiation_committees/assossiation_details/{$committee->id}", '/search', '/about', '/contact_us', '/donate_page'] as $page) {
             $this->get($page)->assertOk();
         }
         $this->getJson('/api/news/all')->assertOk()->assertJsonCount(3);
         $this->getJson('/api/all_tombs')->assertOk();
+        // The craftsmen page was taken off the website; the app still reads the list.
+        $this->get('/workers/all')->assertNotFound();
+        $this->getJson('/api/all_workers')->assertOk();
     }
 
     public function test_admin_content_pages_render(): void
