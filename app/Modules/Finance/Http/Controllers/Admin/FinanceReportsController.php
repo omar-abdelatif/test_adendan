@@ -18,14 +18,23 @@ class FinanceReportsController extends Controller
         return view('pages.reports.subscriptions', $this->reports->subscriptions());
     }
 
+    /** The safe, the bank and the online wallet on one page, a tab each. */
+    public function accounts(Request $request)
+    {
+        $tab = in_array($request->query('tab'), ['safe', 'bank', 'online'], true) ? $request->query('tab') : 'safe';
+
+        return view('pages.reports.accounts', ['tab' => $tab, ...$this->reports->accounts()]);
+    }
+
+    /** Old links open the matching tab. */
     public function safe()
     {
-        return view('pages.reports.safe', $this->reports->safe());
+        return redirect()->route('reports.accounts', ['tab' => 'safe']);
     }
 
     public function bank()
     {
-        return view('pages.reports.bank', $this->reports->bank());
+        return redirect()->route('reports.accounts', ['tab' => 'bank']);
     }
 
     public function innerDonations()

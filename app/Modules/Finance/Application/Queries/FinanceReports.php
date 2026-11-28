@@ -7,12 +7,15 @@ use App\Models\Donations;
 use App\Models\Due;
 use App\Models\OuterDonations;
 use App\Models\PaymentTransaction;
+use App\Models\PaymobPayment;
 use App\Models\Subscribers;
 use App\Modules\Finance\Application\Treasury;
 use App\Modules\Finance\Domain\Enums\Account;
+use App\Modules\Finance\Domain\Enums\Channel;
 use App\Modules\Finance\Domain\Enums\Direction;
 use App\Modules\Finance\Domain\Enums\DueType;
 use App\Modules\Finance\Domain\Enums\Fund;
+use App\Modules\Finance\Domain\Enums\OnlineStatus;
 use App\Modules\Finance\Domain\Enums\PaymentCategory;
 use App\Modules\Finance\Domain\Enums\TransactionType;
 use Illuminate\Database\Eloquent\Builder;
@@ -61,11 +64,48 @@ class FinanceReports
         ];
     }
 
+    /** The safe, the bank and the online wallet, for the one page with a tab each. */
+    public function accounts(): array
+    {
+        return ['safe' => $this->safe(), 'bank' => $this->bank(), 'online' => $this->online()];
+    }
+
+    /**
+     * The online wallet: what members paid through Paymob, and what was moved
+     * on to the bank when Paymob settled it. Older online payments carry no
+     * account; they are listed here too, though they never moved a balance.
+     */
+    public function online(): array
+    {
+        $online = fn (): Builder => PaymentTransaction::query()->inFund(Fund::General)->where(fn ($q) => $q
+            ->where('account', Account::Online->value)
+            ->orWhere(fn ($old) => $old->whereNull('account')->where('transaction_method', Channel::Online->value)));
+        $monthStart = now()->startOfMonth();
+
+        return [
+            'transactions' => $online()->with('subscriber:id,member_id,name')->latest('id')->get(),
+            'onlineAmount' => $this->treasury->balance(Account::Online),
+            'collectedThisMonth' => (int) $online()->where('transaction_cat', Direction::In->value)
+                ->where('transaction_method', Channel::Online->value)
+                ->where('created_at', '>=', $monthStart)->sum('amount'),
+            'feesThisMonth' => round(PaymobPayment::where('status', OnlineStatus::Paid)
+                ->where('paid_at', '>=', $monthStart)->sum('fee_cents') / 100, 2),
+            'lastSettlement' => PaymentTransaction::query()->inFund(Fund::General)
+                ->where('account', Account::Online->value)
+                ->where('transaction_type', TransactionType::Transfer->value)
+                ->latest('id')->value('payment_date'),
+        ];
+    }
+
     public function safe(): array
     {
+        // Rows from before accounts were recorded have none; they were the safe's,
+        // except online payments, which belong to the online wallet.
         $safe = fn (): Builder => PaymentTransaction::query()->inFund(Fund::General)->where(fn ($q) => $q
             ->where('account', Account::Safe->value)
-            ->orWhereNull('account'));
+            ->orWhere(fn ($old) => $old->whereNull('account')->where(fn ($m) => $m
+                ->whereNull('transaction_method')
+                ->orWhere('transaction_method', '!=', Channel::Online->value))));
 
         return [
             'transactions' => $safe()->latest('id')->get(),

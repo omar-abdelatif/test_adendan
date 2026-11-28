@@ -3,6 +3,7 @@
 namespace App\Modules\Finance\Application;
 
 use App\Models\TotalBank;
+use App\Models\TotalOnline;
 use App\Models\TotalSafe;
 use App\Modules\Finance\Domain\Enums\Account;
 use App\Modules\Finance\Domain\Enums\Fund;
@@ -55,11 +56,12 @@ class Treasury
         });
     }
 
-    private function row(Account $account, Fund $fund, bool $lock): TotalSafe|TotalBank
+    private function row(Account $account, Fund $fund, bool $lock): TotalSafe|TotalBank|TotalOnline
     {
         $model = match ($account) {
             Account::Safe => TotalSafe::class,
             Account::Bank => TotalBank::class,
+            Account::Online => TotalOnline::class,
         };
 
         $query = $model::query()->where('fund', $fund->value)->orderBy('id');

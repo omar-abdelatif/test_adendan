@@ -6,6 +6,7 @@ use App\Models\Due;
 use App\Models\PaymentTransaction;
 use App\Modules\Finance\Application\Ledger;
 use App\Modules\Finance\Domain\Contracts\PaymentGateway;
+use App\Modules\Finance\Domain\Enums\Account;
 use App\Modules\Finance\Domain\Enums\Channel;
 use App\Modules\Finance\Domain\Enums\Direction;
 use App\Modules\Finance\Domain\Enums\TransactionType;
@@ -118,7 +119,7 @@ class HandleOnlinePayment
             direction: Direction::In,
             amount: $amount,
             item: $reference->item,
-            account: null,
+            account: Account::Online, // held by Paymob until it settles to the bank
             memberId: $reference->memberId,
             paymentMethod: $method,
             channel: Channel::Online,

@@ -10,6 +10,8 @@ use App\Models\SMSFEES;
 use App\Models\SMSSubscribers;
 use App\Models\Subscribers;
 use App\Models\TotalSafe;
+use App\Modules\Finance\Application\Treasury;
+use App\Modules\Finance\Domain\Enums\Account;
 use App\Modules\Finance\Infrastructure\Paymob\PaymobGateway;
 use App\Modules\Messaging\Listeners\NotifyMemberOfPayment;
 use Illuminate\Events\CallQueuedListener;
@@ -376,6 +378,18 @@ class PaymobCheckoutTest extends TestCase
         $this->assertSame('failed', $payment->fresh()->status->value);
         $this->assertSame('Insufficient funds', $payment->fresh()->failure_reason);
         $this->assertSame(0, PaymentTransaction::count());
+    }
+
+    public function test_a_paid_online_payment_waits_in_the_online_wallet_not_the_safe(): void
+    {
+        $payment = $this->openCheckout(['purpose' => 'donation', 'reference' => 'تبرع عام', 'amount' => 250]);
+
+        $this->webhook($payment)->assertOk();
+
+        // The fee goes to Paymob; the wallet holds what the association is owed.
+        $this->assertSame(250, app(Treasury::class)->balance(Account::Online));
+        $this->assertSame(0, app(Treasury::class)->balance(Account::Safe));
+        $this->assertSame('online', PaymentTransaction::sole()->account);
     }
 
     public function test_paid_sms_checkout_activates_the_service(): void

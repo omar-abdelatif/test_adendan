@@ -40,10 +40,13 @@
             <x-nb.stats aria-label="أرقام رئيسية">
                 @if ($balances)
                     <x-nb.stat label="رصيد الخزنة" :value="$money($balances['safe'])" unit="ج.م" icon="briefcase">
-                        <x-slot:note><a href="{{ route('reports.safe') }}">حركات الخزنة</a></x-slot:note>
+                        <x-slot:note><a href="{{ route('reports.accounts', ['tab' => 'safe']) }}">حركات الخزنة</a></x-slot:note>
                     </x-nb.stat>
                     <x-nb.stat label="رصيد البنك" :value="$money($balances['bank'])" unit="ج.م" icon="home">
-                        <x-slot:note><a href="{{ route('bankTransactios') }}">حركات البنك</a></x-slot:note>
+                        <x-slot:note><a href="{{ route('reports.accounts', ['tab' => 'bank']) }}">حركات البنك</a></x-slot:note>
+                    </x-nb.stat>
+                    <x-nb.stat label="المحفظة الأونلاين" :value="$money($balances['online'])" unit="ج.م" icon="credit-card" tone="gold">
+                        <x-slot:note><a href="{{ route('reports.accounts', ['tab' => 'online']) }}">مستني يتحوّل للبنك</a></x-slot:note>
                     </x-nb.stat>
                 @endif
                 @if ($collection)
@@ -92,7 +95,7 @@
 
                     @if ($transactions)
                         <x-nb.card title="آخر الحركات" icon="list" flush>
-                            <x-slot:actions><x-nb.button variant="ghost" size="sm" :href="route('reports.safe')">الدفتر كامل</x-nb.button></x-slot:actions>
+                            <x-slot:actions><x-nb.button variant="ghost" size="sm" :href="route('reports.accounts', ['tab' => 'safe'])">الدفتر كامل</x-nb.button></x-slot:actions>
                             @if ($transactions->isEmpty())
                                 <x-nb.empty icon="list" title="لسه مفيش حركات متسجلة" />
                             @else

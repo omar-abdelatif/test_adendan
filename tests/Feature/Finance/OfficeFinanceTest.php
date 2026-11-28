@@ -10,6 +10,7 @@ use App\Models\OuterDonations;
 use App\Models\PaymentTransaction;
 use App\Models\Subscribers;
 use App\Models\TotalBank;
+use App\Models\TotalOnline;
 use App\Models\TotalSafe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -43,6 +44,40 @@ class OfficeFinanceTest extends TestCase
     private function safe(): int
     {
         return (int) TotalSafe::first()->amount;
+    }
+
+    public function test_one_page_has_a_tab_for_the_safe_the_bank_and_the_online_wallet(): void
+    {
+        $this->actingAsStaff('التقارير');
+        TotalOnline::create(['fund' => 'general', 'amount' => 1840]);
+
+        $this->get('/admin/reports/accounts?tab=online')
+            ->assertOk()
+            ->assertSee('الخزنة والبنك والأونلاين')
+            ->assertSee('المحفظة الأونلاين')
+            ->assertSee('1,840')
+            ->assertSee('تسجيل تحويل Paymob للبنك');
+
+        // The old report links open the matching tab.
+        $this->get('/admin/reports/safe')->assertRedirect(route('reports.accounts', ['tab' => 'safe']));
+        $this->get('/admin/reports/bank')->assertRedirect(route('reports.accounts', ['tab' => 'bank']));
+    }
+
+    public function test_settling_paymob_moves_money_from_the_online_wallet_to_the_bank(): void
+    {
+        $this->actingAsStaff('التقارير');
+        TotalOnline::create(['fund' => 'general', 'amount' => 900]);
+
+        $this->post('/admin/withdraw/online', ['amount' => 600, 'proof_img' => $this->image(), 'transaction_date' => '2026-11-25'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(300, (int) TotalOnline::first()->amount);
+        $this->assertSame(600, (int) TotalBank::first()->amount);
+        $this->assertSame(['online', 'bank'], PaymentTransaction::orderBy('id')->pluck('account')->all());
+
+        $this->post('/admin/withdraw/online', ['amount' => 1000, 'proof_img' => $this->image()])
+            ->assertSessionHasErrors('amount');
+        $this->assertSame(300, (int) TotalOnline::first()->amount);
     }
 
     private function image(): UploadedFile
@@ -187,7 +222,7 @@ class OfficeFinanceTest extends TestCase
         Due::factory()->forMember($member)->create();
         PaymentTransaction::factory()->create(['member_id' => $member->member_id]);
 
-        foreach (['reports/all', 'reports/safe', 'reports/bank', 'reports/search', 'reports/search?amount=100&optype=>', 'reports/donations', 'reports/inner_donations', 'miscellaneous/miscellaneous/all', 'costyears/costyears/all', "subscription/history/{$member->id}"] as $page) {
+        foreach (['reports/all', 'reports/accounts', 'reports/accounts?tab=bank', 'reports/accounts?tab=online', 'reports/search', 'reports/search?amount=100&optype=>', 'reports/donations', 'reports/inner_donations', 'miscellaneous/miscellaneous/all', 'costyears/costyears/all', "subscription/history/{$member->id}"] as $page) {
             $this->get('/admin/'.$page)->assertOk();
         }
     }

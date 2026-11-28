@@ -56,10 +56,12 @@ Route::controller(ExpensesController::class)->group(function () {
 Route::controller(TransfersController::class)->group(function () {
     Route::post('withdraw/withdraw', 'safeToBank')->name('withdraw');
     Route::post('withdraw/withdraw/bank', 'bankToSafe')->name('bank.withdraw');
+    Route::post('withdraw/online', 'onlineToBank')->name('online.settle');
 });
 
 Route::controller(FinanceReportsController::class)->group(function () {
     Route::get('reports/all', 'subscriptions')->name('reports.subscriptions');
+    Route::get('reports/accounts', 'accounts')->name('reports.accounts');
     Route::get('reports/safe', 'safe')->name('reports.safe');
     Route::get('reports/bank', 'bank')->name('bankTransactios');
     Route::get('reports/search', 'oldDues')->name('reports.search');

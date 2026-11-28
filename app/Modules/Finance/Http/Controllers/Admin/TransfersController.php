@@ -27,6 +27,12 @@ class TransfersController extends Controller
         return $this->transfer($request, $transfer, Account::Bank, Account::Safe);
     }
 
+    /** Paymob settled to the bank: move it out of the online wallet. */
+    public function onlineToBank(TransferRequest $request, TransferFunds $transfer)
+    {
+        return $this->transfer($request, $transfer, Account::Online, Account::Bank);
+    }
+
     private function transfer(TransferRequest $request, TransferFunds $transfer, Account $from, Account $to)
     {
         try {

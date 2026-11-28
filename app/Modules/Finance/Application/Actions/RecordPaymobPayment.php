@@ -8,6 +8,7 @@ use App\Models\PaymentTransaction;
 use App\Models\PaymobPayment;
 use App\Models\Subscribers;
 use App\Modules\Finance\Application\Ledger;
+use App\Modules\Finance\Domain\Enums\Account;
 use App\Modules\Finance\Domain\Enums\Channel;
 use App\Modules\Finance\Domain\Enums\Direction;
 use App\Modules\Finance\Domain\Enums\OnlinePurpose;
@@ -206,7 +207,7 @@ class RecordPaymobPayment
             direction: Direction::In,
             amount: $amount,
             item: $payment->purpose === OnlinePurpose::Sms ? 'رسائل' : (string) $payment->reference,
-            account: null, // held by Paymob until it settles to the bank
+            account: Account::Online, // held by Paymob until it settles to the bank
             memberId: $payment->member_id,
             paymentMethod: $method,
             channel: Channel::Online,

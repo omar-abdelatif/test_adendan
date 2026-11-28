@@ -59,7 +59,7 @@ class PayDue
                 direction: Direction::In,
                 amount: $recorded,
                 item: $due->item,
-                account: $isOnline ? null : Account::Safe,
+                account: $isOnline ? Account::Online : Account::Safe,
                 memberId: (int) $due->member_id,
                 category: $category,
                 paymentMethod: $paymentMethod,

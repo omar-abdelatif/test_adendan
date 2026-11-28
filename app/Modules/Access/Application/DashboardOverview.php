@@ -34,7 +34,7 @@ class DashboardOverview
         private readonly FiscalCalendar $calendar,
     ) {}
 
-    /** @return array{safe: int, bank: int, today: int, todayCount: int} */
+    /** @return array{safe: int, bank: int, online: int, today: int, todayCount: int} */
     public function balances(): array
     {
         $today = PaymentTransaction::query()
@@ -46,6 +46,7 @@ class DashboardOverview
         return [
             'safe' => $this->treasury->balance(Account::Safe),
             'bank' => $this->treasury->balance(Account::Bank),
+            'online' => $this->treasury->balance(Account::Online),
             'today' => (int) (clone $today)->sum('amount'),
             'todayCount' => (clone $today)->count(),
         ];
