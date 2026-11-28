@@ -1,12 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>404</title>
-</head>
-<body>
-    <h1 class="text-center">404 Page</h1>
-</body>
-</html>
+@extends('frontend.layouts.master')
+@section('title')
+    الصفحة غير موجودة
+@endsection
+@section('site')
+    <section class="page-section">
+        <div class="container not-found">
+            <span class="not-found__code num">404</span>
+            <h1>الصفحة دي مش موجودة</h1>
+            <div class="diamonds" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="lead">يمكن الرابط اتغير أو الصفحة اتشالت.</p>
+            <a class="btn btn--teal" href="{{ route('site.index') }}">ارجع للرئيسية <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></a>
+        </div>
+    </section>
+@endsection

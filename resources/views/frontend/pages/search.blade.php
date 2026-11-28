@@ -7,166 +7,116 @@
     الإستعلامات
 @endsection
 @section('breadcrumb-items')
-    <li class="breadcrumb-item">
-        <a href={{route('site.index')}}>الرئيسية</a>
-    </li>
+    <li class="breadcrumb-item"><a href="{{ route('site.index') }}">الرئيسية</a></li>
     <li class="breadcrumb-item active" aria-current="page">الإستعلامات</li>
 @endsection
+@section('kicker', 'الإستعلامات')
+@section('heading', 'اعرف اشتراكك ومواعيد البلد')
+@section('lead', 'استعلم عن اشتراكك ومستحقاتك بالرقم القومي، واعرف مقابر الجمعية ومواعيد الأفراح الجاية.')
 @section('site')
-    @if ($errors->any())
-        @foreach ($errors->all() as $error)
-            <div class="alert alert-danger text-center w-50 mx-auto rounded" id="error">
-                <p class="mb-0">{{$error}}</p>
-            </div>
-        @endforeach
-    @endif
-    <section class="inquiries">
-        <div class="tabs">
-            <ul class="nav nav-pills justify-content-center w-100" id="unique-donation-tabs" role="tablist" aria-label="أنواع فرص التبرع" data-a11y="parent">
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link active px-5 fs-4 py-2 w-100" id="pills-subscription-tab" data-bs-toggle="pill" href="#subscription-tab" role="tab" aria-controls="subscription-tab" aria-selected="true" data-a11y="child">
-                        <i class="fa-regular fa-book"></i>
-                        الإشتراكات
-                    </a>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link px-5 fs-4 py-2 w-100" id="pills-tomb" data-tab="tomb" data-bs-toggle="pill" href="#tomb" role="tab" aria-controls="tomb" aria-selected="false" data-a11y="child">
-                        <i class="fa-solid fa-tombstone-blank"></i>
-                        المقابر
-                    </a>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link px-5 fs-4 py-2 w-100" id="pills-wedding" data-tab="wedding" data-bs-toggle="pill" href="#wedding" role="tab" aria-controls="wedding" aria-selected="false" data-a11y="child">
-                        <i class="fa-solid fa-rings-wedding"></i>
-                        مواعيد الأفراح
-                    </a>
-                </li>
-            </ul>
-        </div>
-        <div class="tabs-body mb-5">
-            <div class="tab-content bg-smoke-white-3 py-4" id="unique-donation-tabContent">
-                <div class="tab-pane fade show active" id="subscription-tab" role="tabpanel" aria-labelledby="pills-subscription-tab">
-                    <div class="container">
-                        <div class="row mb-0 mb-sm-4 justify-content-center tanfeeth-cards cards-wrapper" role="region">
-                            <div class="col-lg-12">
-                                <div class="search-form">
-                                    <form id="searchBySsnForm" method="post" class="my-5 w-50 mx-auto">
-                                        @csrf
-                                        <input type="number" name="ssn" id="ssn" class="form-control border-3 border-primary text-center fw-bold" placeholder="البحث بالرقم القومي">
-                                        <small class="form-text text-danger text-center w-100">
-                                            برجاء إدخال <strong>الرقم القومي</strong> لإتمام عملية البحث.
-                                        </small>
-                                        <button type="submit" class="btn btn-secondary rounded-pill w-100 mt-3 fw-bold fs-5">بحث</button>
-                                    </form>
-                                </div>
-                                <div id="searchResult"></div>
-                            </div>
-                        </div>
+    <section class="page-section inquiries">
+        <div class="container">
+            @if ($errors->any())
+                @foreach ($errors->all() as $error)
+                    <div class="notice notice--error" id="error"><p>{{ $error }}</p></div>
+                @endforeach
+            @endif
+
+            @include('frontend.partials.pill-tabs', [
+                'tabs' => [
+                    ['id' => 'subscription-tab', 'label' => 'الإشتراكات', 'icon' => 'card'],
+                    ['id' => 'tomb', 'label' => 'المقابر', 'icon' => 'dome'],
+                    ['id' => 'wedding', 'label' => 'مواعيد الأفراح', 'icon' => 'rings'],
+                ],
+                'label' => 'أقسام الإستعلامات',
+            ])
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="subscription-tab" role="tabpanel" aria-labelledby="subscription-tab-btn">
+                    <div class="lookup">
+                        <span class="lookup__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+                        <h2>استعلم عن اشتراكك</h2>
+                        <p>اكتب <strong>الرقم القومي</strong> (١٤ رقم) وهتلاقي حالة اشتراكك والمبالغ المستحقة عليك.</p>
+                        <form id="searchBySsnForm" method="post" class="lookup__form">
+                            @csrf
+                            <label class="visually-hidden" for="ssn">الرقم القومي</label>
+                            <input type="number" name="ssn" id="ssn" class="form-control" placeholder="الرقم القومي" inputmode="numeric" autocomplete="off">
+                            <button type="submit" class="btn btn--teal">
+                                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                                بحث
+                            </button>
+                        </form>
                     </div>
+                    <div id="searchResult" class="lookup-result" aria-live="polite"></div>
                 </div>
-                <div class="tab-pane fade" id="tomb" role="tabpanel" aria-labelledby="pills-tomb">
-                    <div class="container">
-                        <div class="row mb-0 mb-sm-4 tanfeeth-cards cards-wrapper" role="region">
-                            <div class="col-lg-12">
-                                @if(count($tombsByRegion) > 0)
-                                    @foreach ($tombsByRegion as $region => $tombs)
-                                        <div class="card position-relative border-secondary border-2 p-4 w-100 mb-5">
-                                            <div class="card-header text-center bg-secondary py-2 px-4 rounded-pill w-25 ms-5 position-absolute top--20px">
-                                                <h3 class="mb-0 font-weight-bold text-center text-white">مقابر {{$region}}</h3>
-                                            </div>
-                                            <div class="card-body">
-                                                <div class="row justify-content-center align-items-center">
-                                                    @foreach ($tombs as $tomb)
-                                                        <div class="col-lg-4 div col-md-6">
-                                                            <div class="tomb-item p-3 rounded bg-secondary mb-3">
-                                                                <div class="tomb-item-title">
-                                                                    <h4 class="text-center text-white">{{$tomb->title}}</h4>
-                                                                </div>
-                                                                <div class="guard-tomb-data mb-3 mt-3 text-center text-white">
-                                                                    <p class="fw-bold">
-                                                                        إسم التربي:
-                                                                        <span class="ms-1">{{$tomb->tomb_guard_name}}</span>
-                                                                    </p>
-                                                                    <p class="mb-0 fw-bold">
-                                                                        رقم المحمول:
-                                                                        <span class="ms-1">{{$tomb->tomb_guard_number}}</span>
-                                                                    </p>
-                                                                </div>
-                                                                <div class="tomb-item-body mt-3 w-100 text-center">
-                                                                    <a href="{{$tomb->location}}" class="rounded-pill bg-smoke-white text-secondary px-4 fs-5 py-1" target="blank">
-                                                                        <b>الموقع</b>
-                                                                    </a>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        </div>
+
+                <div class="tab-pane fade" id="tomb" role="tabpanel" aria-labelledby="tomb-btn">
+                    @if (count($tombsByRegion) > 0)
+                        @foreach ($tombsByRegion as $region => $tombs)
+                            <section class="group-block" aria-label="مقابر {{ $region }}">
+                                <h2 class="group-block__title"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>مقابر {{ $region }}</h2>
+                                <ul class="tile-grid">
+                                    @foreach ($tombs as $tomb)
+                                        <li class="tile">
+                                            <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-dome"/></svg></span>
+                                            <h3>{{ $tomb->title }}</h3>
+                                            <dl class="tile__facts">
+                                                <div><dt>إسم التربي</dt><dd>{{ $tomb->tomb_guard_name }}</dd></div>
+                                                <div><dt>رقم المحمول</dt><dd>@if ($tomb->tomb_guard_number)<a href="tel:{{ $tomb->tomb_guard_number }}"><bdi dir="ltr" class="num">{{ $tomb->tomb_guard_number }}</bdi></a>@endif</dd></div>
+                                            </dl>
+                                            @if ($tomb->location)
+                                                <a class="btn btn--ghost tile__action" href="{{ $tomb->location }}" target="_blank" rel="noopener">
+                                                    <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+                                                    الموقع
+                                                </a>
+                                            @endif
+                                        </li>
                                     @endforeach
-                                @else
-                                    <div class="message-data text-center">
-                                        <h1 class="text-center my-3">لا توجد مقابر مسجلة حاليا</h1>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
+                                </ul>
+                            </section>
+                        @endforeach
+                    @else
+                        @include('frontend.partials.empty', ['icon' => 'dome', 'message' => 'لا توجد مقابر مسجلة حاليا'])
+                    @endif
                 </div>
-                <div class="tab-pane fade" id="wedding" role="tabpanel" aria-labelledby="pills-wedding">
-                    <div class="container-fluid">
-                        <div class="row mb-0 mb-sm-4 tanfeeth-cards cards-wrapper" role="region">
-                            <div class="col-lg-12">
-                                <div class="wedding-cards">
-                                    @if (count($weddingsByMonth) > 0)
-                                        @foreach ($weddingsByMonth as $month => $weddings)
-                                            <div class="card card-shadow position-relative border-2 border-secondary rounded mt-5 p-4 w-100">
-                                                <div class="card-header bg-secondary position-absolute rounded-pill w-25 top--20px">
-                                                    <h4 class="text-center text-white">أفراح شهر {{ $month }}</h4>
-                                                </div>
-                                                <div class="card-body">
-                                                    <div class="table-responsive">
-                                                        <table class="table table-striped align-middle table-borderless rounded table-hover mt-3 text-center">
-                                                            <thead class="table-primary">
-                                                                <tr>
-                                                                    <th>اليوم</th>
-                                                                    <th>تاريخ المناسبة</th>
-                                                                    <th>إسم العريس</th>
-                                                                    <th>والد العروس</th>
-                                                                    <th>المكان</th>
-                                                                    <th>من الساعة</th>
-                                                                    <th>الى الساعة</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                @foreach ($weddings->filter(function($wed) use ($today) { return Carbon::parse($wed->date)->startOfDay()->gte($today); })->sortBy('date') as $wed)
-                                                                    <tr>
-                                                                        <td>{{$wed->day}}</td>
-                                                                        <td>{{$wed->date}}</td>
-                                                                        <td>{{$wed->groom_name}}</td>
-                                                                        <td>كريمة/{{$wed->pride_father_name}}</td>
-                                                                        <td>{{$wed->address}}</td>
-                                                                        <td dir="ltr">{{ $wed->from_time ? $wed->from_time : 'لم يحدد بعد' }}</td>
-                                                                        <td dir="ltr">{{ $wed->to_time ? $wed->to_time : 'لم يحدد بعد' }}</td>
-                                                                    </tr>
-                                                                @endforeach
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    @else
-                                        <tr>
-                                            <td colspan="6">
-                                                <h1 class="text-center">لا توجد مناسبات حاليا</h1>
-                                            </td>
-                                        </tr>
-                                    @endif
+
+                <div class="tab-pane fade" id="wedding" role="tabpanel" aria-labelledby="wedding-btn">
+                    @if (count($weddingsByMonth) > 0)
+                        @foreach ($weddingsByMonth as $month => $weddings)
+                            <section class="group-block" aria-label="أفراح شهر {{ $month }}">
+                                <h2 class="group-block__title"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>أفراح شهر {{ $month }}</h2>
+                                <div class="table-card">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>اليوم</th>
+                                                <th>تاريخ المناسبة</th>
+                                                <th>إسم العريس</th>
+                                                <th>والد العروس</th>
+                                                <th>المكان</th>
+                                                <th>من الساعة</th>
+                                                <th>الى الساعة</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($weddings->filter(function($wed) use ($today) { return Carbon::parse($wed->date)->startOfDay()->gte($today); })->sortBy('date') as $wed)
+                                                <tr>
+                                                    <td data-label="اليوم">{{ $wed->day }}</td>
+                                                    <td data-label="تاريخ المناسبة"><bdi class="num">{{ $wed->date }}</bdi></td>
+                                                    <td data-label="إسم العريس">{{ $wed->groom_name }}</td>
+                                                    <td data-label="والد العروس">كريمة/{{ $wed->pride_father_name }}</td>
+                                                    <td data-label="المكان">{{ $wed->address }}</td>
+                                                    <td data-label="من الساعة" dir="ltr">{{ $wed->from_time ? $wed->from_time : 'لم يحدد بعد' }}</td>
+                                                    <td data-label="الى الساعة" dir="ltr">{{ $wed->to_time ? $wed->to_time : 'لم يحدد بعد' }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
+                            </section>
+                        @endforeach
+                    @else
+                        @include('frontend.partials.empty', ['icon' => 'rings', 'message' => 'لا توجد مناسبات حاليا'])
+                    @endif
                 </div>
             </div>
         </div>

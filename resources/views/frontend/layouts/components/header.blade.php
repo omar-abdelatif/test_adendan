@@ -1,18 +1,30 @@
-<header class="position-relative">
-    <div class="nav align-items-center justify-content-center">
-        <a href={{route('site.index')}} class="py-3">
-            <h1 class="mx-3">جمعية أدندان الخيرية</h1>
-            <p class="slogan mb-0 text-center">
-                <small>تأسست عام 1908م، و المشهرة برقم 568</small>
-            </p>
+<header class="site-header">
+    <div class="container">
+        <a class="brand" href="{{ route('site.index') }}" aria-label="جمعية أدندان الخيرية، الرئيسية">
+            <img src="{{ asset('assets/site/img/logo.jpg') }}" width="48" height="52" alt="">
+            <span><b>جمعية أدندان الخيرية</b><small>منذ ١٩٠٨ · مشهرة برقم ٥٦٨</small></span>
         </a>
-    </div>
-    <div class="navbar navbar-expand-lg navbar-light p-0">
-        <div class="container-fluid">
-            <button class="btn bg-primary" id="menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasWithBothOptions" aria-controls="offcanvasWithBothOptions">
-                <i class="fa-duotone fa-bars text-white py-1"></i>
-            </button>
+        <nav class="nav" aria-label="أقسام الموقع">
             @include('frontend.layouts.components.navigation')
-        </div>
+        </nav>
+        @auth
+            <a class="header-dash" href="{{ route('home') }}" target="_blank" aria-label="لوحة التحكم" title="لوحة التحكم">
+                <svg class="icon" aria-hidden="true"><use href="#i-dash"/></svg>
+            </a>
+        @endauth
+        <a class="btn btn--teal header-cta" href="{{ route('site.search') }}">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            الإستعلامات
+        </a>
+        <details class="menu">
+            <summary aria-label="القائمة"><svg class="icon"><use href="#i-menu"/></svg></summary>
+            <ul>
+                @include('frontend.layouts.components.navigation', ['asList' => true])
+                @auth
+                    <li><a href="{{ route('home') }}" target="_blank">لوحة التحكم</a></li>
+                @endauth
+                <li><a href="{{ route('site.search') }}">الإستعلامات</a></li>
+            </ul>
+        </details>
     </div>
 </header>

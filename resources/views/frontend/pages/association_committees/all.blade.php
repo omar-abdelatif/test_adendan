@@ -3,121 +3,37 @@
     لجان الجمعية
 @endsection
 @section('breadcrumb-items')
-    <li class="breadcrumb-item">
-        <a href={{route('site.index')}}>الرئيسية</a>
-    </li>
-    <li class="breadcrumb-item active" aria-current="page">لجان الجميعة</li>
+    <li class="breadcrumb-item"><a href="{{ route('site.index') }}">الرئيسية</a></li>
+    <li class="breadcrumb-item active" aria-current="page">لجان الجمعية</li>
 @endsection
+@section('kicker', 'لجان الجمعية')
+@section('heading', 'لجان بتشتغل لأهلنا')
+@section('lead', 'كل لجنة ليها دور: من الكفالة وتكريم الإنسان، لحد الرحلات والرياضة والفن. اختار لجنة واعرف رسالتها وأهدافها.')
 @section('site')
-    <section class="association-committes bg-smoke-white py-5">
+    <section class="committees committees--page">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="association-title bg-primary rounded-pill px-4 py-3 w-50 mx-auto mb-5">
-                        <h2 class="text-center text-white">لجان الجمعية</h2>
-                    </div>
-                </div>
-                @foreach ($associations as $association)
-                    <div class="col-lg-4">
-                        @if ($association->name === 'لجنة تكريم الانسان')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="75" height="75" src="https://img.icons8.com/external-flatart-icons-lineal-color-flatarticons/75/external-muslim-islam-and-ramadan-flatart-icons-lineal-color-flatarticons.png" alt="external-muslim-islam-and-ramadan-flatart-icons-lineal-color-flatarticons"/>
-                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
+            @if ($associations->isEmpty())
+                @include('frontend.partials.empty', ['icon' => 'users', 'message' => 'لا توجد لجان مسجلة حاليا'])
+            @else
+                <ol class="committee-list">
+                    @foreach ($associations as $association)
+                        @php($profile = \App\Modules\Content\Domain\CommitteeProfiles::for($association->name))
+                        <li>
+                            <span class="committee__num num">{{ str_replace(range(0, 9), ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], $loop->iteration) }}</span>
+                            <span class="committee__icon"><svg class="icon" aria-hidden="true"><use href="#i-{{ $profile['icon'] ?? 'users' }}"/></svg></span>
+                            <div>
+                                <h2 class="committee__name"><a href="{{ route('site.assossiation_details', $association->id) }}">{{ $association->name }}</a></h2>
+                                @if ($profile)
+                                    <p>{{ $profile['summary'] }}</p>
+                                @endif
+                                @if ($association->boss)
+                                    <p class="committee__boss">المشرف: {{ $association->boss }}</p>
+                                @endif
                             </div>
-                        @elseif ($association->name === 'اللجنة الثقافية')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="75" height="75" src="https://img.icons8.com/color/75/art-book.png" alt="art-book"/>
-                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
-                            </div>
-                        @elseif ($association->name === 'اللجنة الرياضية')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="66" height="66" src="https://img.icons8.com/external-justicon-lineal-color-justicon/66/external-football-sport-justicon-lineal-color-justicon.png" alt="external-football-sport-justicon-lineal-color-justicon"/>
-                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
-                            </div>
-                        @elseif ($association->name === 'لجنة تنمية الموارد')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="65" height="65" src="https://img.icons8.com/external-obivous-color-kerismaker/65/external-boxes-logistics-and-delivery-color-obivous-color-kerismaker-3.png" alt="external-boxes-logistics-and-delivery-color-obivous-color-kerismaker-3"/>                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
-                            </div>
-                        @elseif ($association->name === 'لجنة الكفالة')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="70" height="70" src="https://img.icons8.com/external-justicon-lineal-color-justicon/70/external-donation-economy-and-currency-justicon-lineal-color-justicon.png" alt="external-donation-economy-and-currency-justicon-lineal-color-justicon"/>
-                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
-                            </div>
-                        @elseif ($association->name === 'لجنة الرحلات')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="75" height="75" src="https://img.icons8.com/cotton/75/luggage--v1.png" alt="luggage--v1"/>
-                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
-                            </div>
-                        @elseif ($association->name === 'اللجنة الفنية')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="75" height="75" src="https://img.icons8.com/matisse/75/camcorder-pro.png" alt="camcorder-pro"/>
-                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
-                            </div>
-                        @elseif ($association->name === 'لجنة العلاقات العامة')
-                            <div class="ag-courses_item overflow-hidden rounded-5 text-center mb-5">
-                                <a href="{{route('site.assossiation_details', $association->id)}}" class="ag-courses-item_link d-block position-relative overflow-hidden bg-white py-3 px-4">
-                                    <div class="ag-courses-item_bg position-absolute rounded-circle"></div>
-                                    <div class="icon mb-3">
-                                        <img width="75" height="75" src="https://img.icons8.com/matisse/75/public-speaking.png" alt="public-speaking"/>
-                                    </div>
-                                    <div class="ag-courses-item_title overflow-hidden fw-bold fs-2 mb-4 text-decoration-underline position-relative">
-                                        {{$association->name}}
-                                    </div>
-                                </a>
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
         </div>
     </section>
 @endsection

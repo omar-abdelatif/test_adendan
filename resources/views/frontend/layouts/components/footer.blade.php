@@ -1,80 +1,43 @@
-<footer class="footer-large bg-smoke-white-3">
-    <div class="container-fluid">
-        <div class="footer-body py-5">
-            <div class="row justify-content-center align-items-center">
-                <div class="col-lg-4 col-sm-12">
-                    <div class="footer-item">
-                        <div class="footer-item-title mb-3">
-                            <h1 class="text-center text-decoration-underline">للتبرع و الدفع</h1>
-                        </div>
-                        <div class="footer-item-body overflow-hidden mx-5">
-                            <div class="donate-acc-bank mb-4 d-flex align-items-center justify-content-evenly rounded p-3" style="background-color: #ea4227">
-                                <img src="{{asset('assets/frontend/images/icons/cairo_bank.jpg')}}" width="80" class="img-fluid rounded-circle" alt="bank logo">
-                                <div class="texts-details">
-                                    <h4 class="text-center text-white mb-3">حساب بنك القاهرة</h4>
-                                    <p class="mb-0 text-center fw-bold fs-5 text-white">00405010000670</p>
-                                </div>
-                            </div>
-                            <div class="donate-acc-vc d-flex align-items-center justify-content-evenly rounded p-3" style="background-color: #E60000">
-                                <img src="{{asset('assets/frontend/images/icons/vodafone_cash.jpeg')}}" width="80" class="img-fluid rounded-circle" alt="vodafone cash">
-                                <div class="texts-details">
-                                    <h4 class="text-center text-white mb-3">رقم فودافون كاش</h4>
-                                    <p class="mb-0 text-center fw-bold fs-5 text-white">010xxxxxxxx</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+<footer class="site-footer">
+    <div class="footer-info">
+        <div class="container footer-info__grid">
+            <div>
+                <span class="kicker">للتبرع والدفع</span>
+                <div class="account">
+                    <span class="dot" style="background:#E2F0EC;color:#075D63"><svg class="icon" aria-hidden="true"><use href="#i-bank"/></svg></span>
+                    <div><small>حساب بنك القاهرة</small><b><bdi dir="ltr" class="num" id="footer-bank-account">00405010000670</bdi></b></div>
+                    <button class="copy" type="button" data-copy="#footer-bank-account" hidden>نسخ</button>
                 </div>
-                <div class="col-lg-4 col-sm-12">
-                    <div class="footer-item">
-                        <div class="footer-item-title mb-3">
-                            <h1 class="text-center text-decoration-underline">تواصل معنا</h1>
-                        </div>
-                        <div class="footer-item-body">
-                            <div class="contact-item mb-3 text-center d-flex align-items-center">
-                                <i class="fa-solid fa-tty fs-5 bg-primary p-3 rounded-pill text-white"></i>
-                                <p class="mb-0 text-secondary fs-5 me-3 fw-bold" dir="ltr">023902313</p>
-                            </div>
-                            <div class="contact-item mb-3 text-center d-flex align-items-center">
-                                <i class="fa-solid fa-location-dot fs-5 bg-primary p-3 rounded-pill text-white"></i>
-                                <p class="mb-0 text-secondary fs-5 me-3 fw-bold">١٥ شارع المنوفى، عابدين، القاهرة، مصر</p>
-                            </div>
-                            <div class="contact-item mb-3 text-center d-flex align-items-center">
-                                <i class="fa-solid fa-at fs-5 bg-primary p-3 rounded-pill text-white"></i>
-                                <p class="mb-0 text-secondary fs-5 me-3 fw-bold">adandanassociation568@gmail.com</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="account">
+                    <span class="dot" style="background:#FBE7DF;color:#A9512F"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+                    <div><small>فودافون كاش</small><b class="account__note">الرقم موجود في التطبيق، أو اتصل بالدار</b></div>
                 </div>
-                <div class="col-lg-4 col-sm-12">
-                    <div class="footer-item">
-                        <div class="footer-item-title mb-4">
-                            <h1 class="text-center text-decoration-underline">حسابات التواصل الإجتماعي</h1>
-                        </div>
-                        <div class="fb-page" data-href="https://www.facebook.com/adandanassociation568" data-tabs="" data-width="400" data-height="150" data-small-header="true" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false">
-                            <blockquote cite="https://www.facebook.com/adandanassociation568" class="fb-xfbml-parse-ignore">
-                                <a href="https://www.facebook.com/adandanassociation568">Facebook</a>
-                            </blockquote>
-                        </div>
-                    </div>
+            </div>
+            <div>
+                <span class="kicker">تواصل معنا</span>
+                <ul class="footer-contact">
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+20223902313"><bdi dir="ltr" class="num">02 23902313</bdi></a></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><a href="https://www.google.com/maps/search/?api=1&amp;query=15+El+Menoufy+St+Abdeen+Cairo" rel="noopener" target="_blank">١٥ شارع المنوفي، عابدين، القاهرة</a></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><a class="email" href="mailto:adandanassociation568@gmail.com"><bdi dir="ltr">adandanassociation568@gmail.com</bdi></a></li>
+                </ul>
+            </div>
+            <div>
+                <span class="kicker">تابعنا</span>
+                <p class="footer-note">أخبار الجمعية ومناسباتها أول بأول على صفحتنا.</p>
+                <div class="socials" aria-label="حسابات التواصل">
+                    <a href="https://www.facebook.com/adandanassociation568" rel="noopener" target="_blank" aria-label="فيسبوك"><svg class="icon"><use href="#i-fb"/></svg></a>
                 </div>
             </div>
         </div>
     </div>
-    <div class="copyright">
-        <div class="content-4">
-            <div class="container">
-                <div class="d-flex align-items-center justify-content-center flex-wrap flex-md-nowrap" role="contentinfo">
-                    <span class="order-2 order-md-0 fs-16px">
-                        تم التطوير بواسطة
-                        <span class="mb-0">
-                            <a href="https://wa.me/+201062760141" class="text-white">عمر عبد اللطيف حسن</a>
-                        </span>
-                    </span>
-                </div>
-            </div>
+    <img class="site-footer__art" src="{{ asset('assets/site/img/footer-nile.jpg') }}" width="1600" height="251" loading="lazy" decoding="async" alt="">
+    <div class="band band--navy" aria-hidden="true"></div>
+    <div class="site-footer__bar">
+        <div class="container">
+            <span>© {{ now()->year }} جمعية أدندان الخيرية · مشهرة برقم ٥٦٨</span>
+            <span>من النيل .. لأهلنا دايماً</span>
+            <span class="site-footer__credit">تم التطوير بواسطة <a href="https://wa.me/+201062760141">عمر عبد اللطيف حسن</a></span>
         </div>
     </div>
 </footer>
-<!-- ! Scripts ! -->
 @include('frontend.layouts.assets.scripts')

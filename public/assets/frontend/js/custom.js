@@ -277,11 +277,9 @@ function noSearch() {
 }
 //! Fixed Navbar
 window.addEventListener("scroll", () => {
-    if (window.scrollY > 150) {
-        document.querySelector(".navbar").classList.add("fixed");
-    } else {
-        document.querySelector(".navbar").classList.remove("fixed");
-    }
+    let navbar = document.querySelector(".navbar");
+    if (!navbar) return;
+    navbar.classList.toggle("fixed", window.scrollY > 150);
 });
 //! Auto Calculate BirthDate With SSN
 function attachSSNListener() {
