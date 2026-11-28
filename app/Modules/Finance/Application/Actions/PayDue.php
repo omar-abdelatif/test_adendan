@@ -14,6 +14,7 @@ use App\Modules\Finance\Domain\Enums\DueType;
 use App\Modules\Finance\Domain\Enums\PaymentCategory;
 use App\Modules\Finance\Domain\LedgerEntry;
 use App\Modules\Shared\Domain\Money;
+use App\Modules\Shared\Domain\NotifiesMembers;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -27,7 +28,10 @@ use Illuminate\Support\Facades\DB;
  */
 class PayDue
 {
-    public function __construct(private readonly Ledger $ledger) {}
+    public function __construct(
+        private readonly Ledger $ledger,
+        private readonly NotifiesMembers $notices,
+    ) {}
 
     /**
      * @param  array{paymob_order_id?: ?string, paymob_transaction_id?: ?string}  $online
@@ -78,6 +82,18 @@ class PayDue
 
             if ($type === DueType::Donation) {
                 $this->recordDonation($due, $recorded, $date, $invoiceNo);
+            }
+
+            // Online payments are announced by NotifyMemberOfPayment.
+            if (! $isOnline) {
+                $left = $category === PaymentCategory::Full ? 0 : $remaining->minusFloor($recorded)->toPounds();
+                $this->notices->notify(
+                    (int) $due->member_id,
+                    'payment_recorded',
+                    'تم تسجيل دفعتك',
+                    "{$recorded->toPounds()} ج.م - {$due->item}".($left > 0 ? ". المتبقي {$left} ج.م" : '. تم السداد بالكامل'),
+                    ['item' => (string) $due->item],
+                );
             }
 
             return $transaction;

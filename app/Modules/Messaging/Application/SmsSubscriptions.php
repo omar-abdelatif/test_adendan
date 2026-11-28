@@ -10,6 +10,7 @@ use App\Modules\Finance\Domain\Enums\TransactionType;
 use App\Modules\Finance\Domain\LedgerEntry;
 use App\Modules\Finance\Domain\Online\OrderReference;
 use App\Modules\Shared\Domain\Money;
+use App\Modules\Shared\Domain\NotifiesMembers;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,10 @@ use Illuminate\Support\Facades\DB;
  */
 class SmsSubscriptions
 {
-    public function __construct(private readonly Ledger $ledger) {}
+    public function __construct(
+        private readonly Ledger $ledger,
+        private readonly NotifiesMembers $notices,
+    ) {}
 
     public function fee(): Money
     {
@@ -63,6 +67,7 @@ class SmsSubscriptions
         return DB::transaction(function () use ($memberId, $mobile) {
             $subscription = $this->activate($memberId, $mobile, now());
             $this->recordCash($subscription, TransactionType::SmsSubscription);
+            $this->announce($subscription, 'تم تفعيل خدمة الرسائل');
 
             return $subscription;
         });
@@ -74,9 +79,26 @@ class SmsSubscriptions
         return DB::transaction(function () use ($subscription) {
             $this->extend($subscription, (int) $subscription->mobile_no, now());
             $this->recordCash($subscription, TransactionType::SmsRenewal);
+            $this->announce($subscription, 'تم تجديد خدمة الرسائل');
 
             return $subscription;
         });
+    }
+
+    /** Tells the member (non-members have no inbox) where messages go and until when. */
+    private function announce(SMSSubscribers $subscription, string $title): void
+    {
+        if (! $subscription->member_id) {
+            return;
+        }
+        $mobile = '0'.ltrim((string) $subscription->mobile_no, '0');
+        $until = CarbonImmutable::parse($subscription->subscription_expiry_date)->format('j/n/Y');
+        $this->notices->notify(
+            (int) $subscription->member_id,
+            'sms_activated',
+            $title,
+            "الرسائل هتوصلك على {$mobile} لحد {$until}.",
+        );
     }
 
     private function extend(SMSSubscribers $subscription, int $mobileDigits, CarbonInterface $paidAt): SMSSubscribers

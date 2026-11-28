@@ -16,6 +16,16 @@ class FcmPushNotifier implements PushNotifier
 
     public function send(string $deviceToken, string $title, string $body, array $data = []): bool
     {
+        // Without a service-account key there is nothing to send with; the
+        // notice is still in the member's inbox. (An empty path used to throw
+        // "Path cannot be empty" on every payment.)
+        $credentials = (string) ($this->config['credentials'] ?? '');
+        if ($credentials === '' || empty($this->config['project_id']) || ! is_readable($credentials)) {
+            Log::warning('FCM push skipped: FIREBASE_CREDENTIALS or FIREBASE_PROJECT_ID is not set up');
+
+            return true;
+        }
+
         $response = Http::withToken($this->accessToken())
             ->timeout(15)
             ->post("https://fcm.googleapis.com/v1/projects/{$this->config['project_id']}/messages:send", [

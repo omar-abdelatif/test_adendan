@@ -11,6 +11,7 @@ use App\Modules\Finance\Domain\Enums\Direction;
 use App\Modules\Finance\Domain\Enums\TransactionType;
 use App\Modules\Finance\Domain\LedgerEntry;
 use App\Modules\Shared\Domain\Money;
+use App\Modules\Shared\Domain\NotifiesMembers;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -20,7 +21,10 @@ use Illuminate\Support\Facades\DB;
  */
 class RecordDonation
 {
-    public function __construct(private readonly Ledger $ledger) {}
+    public function __construct(
+        private readonly Ledger $ledger,
+        private readonly NotifiesMembers $notices,
+    ) {}
 
     public function fromMember(
         Subscribers $member,
@@ -52,6 +56,15 @@ class RecordDonation
                 invoiceNo: $invoiceNo,
                 date: $date,
             ));
+
+            $what = $category ?: ($otherDonation ?: $donationType);
+            $this->notices->notify(
+                (int) $member->member_id,
+                'donation_recorded',
+                'شكرًا على تبرعك',
+                "اتسجّل تبرعك بقيمة {$amount->toPounds()} ج.م - {$what}",
+                ['item' => (string) $what],
+            );
 
             return $donation;
         });

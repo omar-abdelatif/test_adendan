@@ -7,6 +7,7 @@ use App\Models\SearchedData;
 use App\Models\Subscribers;
 use App\Models\UserUpdateStaging;
 use App\Modules\Members\Domain\MemberException;
+use App\Modules\Shared\Domain\NotifiesMembers;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -17,6 +18,22 @@ use Illuminate\Support\Facades\DB;
  */
 class ApplyProfileChanges
 {
+    public function __construct(private readonly NotifiesMembers $notices) {}
+
+    /** Staff turn down an app request: it is removed and the member is told. */
+    public function declineApp(UserUpdateStaging $request): void
+    {
+        $memberId = (int) $request->member_id;
+        $request->delete();
+
+        $this->notices->notify(
+            $memberId,
+            'profile_declined',
+            'طلب تعديل البيانات اترفض',
+            'راجع بياناتك وابعت طلب جديد، أو تواصل مع الجمعية لو محتاج مساعدة.',
+        );
+    }
+
     /**
      * @param  array{ssn?: ?string, birthdate?: ?string, address?: ?string, mobile_no?: ?string}  $fields
      * @return int|null id of the website request that was approved
@@ -82,6 +99,13 @@ class ApplyProfileChanges
                 'membership_type' => $reviewed['membership_type'] ?? null,
             ], fn ($value) => $value !== null && $value !== ''));
             UserUpdateStaging::where('member_id', $member->member_id)->delete();
+
+            $this->notices->notify(
+                (int) $member->member_id,
+                'profile_approved',
+                'تم تحديث بياناتك',
+                'وافقنا على طلب تعديل بياناتك، والبيانات الجديدة ظاهرة دلوقتي في حسابك.',
+            );
 
             return $member;
         });

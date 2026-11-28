@@ -107,7 +107,7 @@ class ProfileChangesController extends Controller
 
     public function declineApp(UserUpdateStaging $staging): JsonResponse
     {
-        $staging->delete();
+        $this->changes->declineApp($staging);
 
         return response()->json(['success' => true, 'title' => 'تم رفض طلب تحديث', 'message' => 'تم رفض طلب تحديث']);
     }
