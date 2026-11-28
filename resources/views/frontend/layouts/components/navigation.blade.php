@@ -5,7 +5,6 @@
         ['route' => 'site.news', 'label' => 'الأخبار', 'also' => ['site.single_news']],
         ['route' => 'site.borders', 'label' => 'مجلس الإدارة'],
         ['route' => 'site.assossiation', 'label' => 'اللجان', 'also' => ['site.assossiation_details']],
-        ['route' => 'site.workers', 'label' => 'حرف وخدمات'],
         ['route' => 'site.about', 'label' => 'حكايتنا'],
         ['route' => 'site.contact', 'label' => 'تواصل معنا'],
     ];

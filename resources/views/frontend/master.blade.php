@@ -16,14 +16,9 @@
     @php
         // The home page shows the last month only; older news is on the news page.
         $recent = fn ($items) => $items->filter(fn ($item) => \Carbon\Carbon::parse($item->created_at)->diffInDays(\Carbon\Carbon::today()) <= 31);
-        $newsTabs = [
-            ['id' => 'general-tab', 'label' => 'أخبار عامة', 'icon' => 'news', 'items' => $recent($generalnews)],
-            ['id' => 'culture-news', 'label' => 'ثقافية وفنية', 'icon' => 'book', 'items' => $recent($culturenews)],
-            ['id' => 'funeral-tab', 'label' => 'عزاء', 'icon' => 'dome', 'items' => $recent($deathnews)],
-            ['id' => 'wedding-tab', 'label' => 'أفراح', 'icon' => 'rings', 'items' => $recent($weddingnews)],
-            ['id' => 'sports-tab', 'label' => 'رياضية', 'icon' => 'ball', 'items' => $recent($sportnews)],
-        ];
-        $latestNews = $recent($latest);
+        // The site publishes general news only.
+        $generalNews = $recent($generalnews);
+        $latestNews = $generalNews;
         $committees = \App\Modules\Content\Domain\CommitteeProfiles::all();
     @endphp
 
@@ -77,25 +72,18 @@
                 </div>
                 <a class="btn btn--ghost" href="{{ route('site.news') }}">كل الأخبار <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></a>
             </div>
-            @include('frontend.partials.pill-tabs', ['tabs' => $newsTabs, 'label' => 'أقسام الأخبار'])
-            <div class="tab-content">
-                @foreach ($newsTabs as $tab)
-                    <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="{{ $tab['id'] }}" role="tabpanel" aria-labelledby="{{ $tab['id'] }}-btn">
-                        @if ($tab['items']->isNotEmpty())
-                            <div class="news-grid">
-                                @foreach ($tab['items'] as $item)
-                                    @include('frontend.partials.news-card', ['item' => $item])
-                                @endforeach
-                            </div>
-                            @if ($tab['items']->count() >= 8)
-                                <div class="more-row"><a class="btn btn--teal" href="{{ route('site.news') }}">المزيد</a></div>
-                            @endif
-                        @else
-                            @include('frontend.partials.empty', ['message' => 'لا توجد أخبار جديدة في هذا الشهر حاليا'])
-                        @endif
-                    </div>
-                @endforeach
-            </div>
+            @if ($generalNews->isNotEmpty())
+                <div class="news-grid">
+                    @foreach ($generalNews as $item)
+                        @include('frontend.partials.news-card', ['item' => $item])
+                    @endforeach
+                </div>
+                @if ($generalNews->count() >= 8)
+                    <div class="more-row"><a class="btn btn--teal" href="{{ route('site.news') }}">المزيد</a></div>
+                @endif
+            @else
+                @include('frontend.partials.empty', ['message' => 'لا توجد أخبار جديدة في هذا الشهر حاليا'])
+            @endif
         </div>
     </section>
 
