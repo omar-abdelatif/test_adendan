@@ -68,7 +68,8 @@ class StartPaymobCheckout
                 'method' => $method,
                 'wallet_number_masked' => $walletNumber ? $this->mask($walletNumber) : null,
                 // The SMS number defaults to the registered mobile; the member may pick another.
-                'sms_mobile' => $purpose === OnlinePurpose::Sms ? ($smsMobile ?: $this->phone($member)) : null,
+                // Only SMS checkouts write the column, so the others never depend on it.
+                ...($purpose === OnlinePurpose::Sms ? ['sms_mobile' => $smsMobile ?: $this->phone($member)] : []),
                 'status' => OnlineStatus::Pending,
                 'idempotency_key' => $idempotencyKey,
                 'expires_at' => now()->addMinutes((int) config('paymob.checkout_ttl_minutes', 60)),
