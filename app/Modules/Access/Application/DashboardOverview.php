@@ -53,10 +53,10 @@ class DashboardOverview
     }
 
     /**
-     * How much of the current subscription year has been collected, and what is
-     * still owed from earlier years.
+     * How much of the current subscription year has been collected, and all
+     * that members still owe: subscriptions and donations, of every year.
      *
-     * @return array{year: string|null, percent: int, paidMembers: int, chargedMembers: int, overdue: int, overdueMembers: int}
+     * @return array{year: string|null, percent: int, paidMembers: int, chargedMembers: int, owed: int, owedSubscriptions: int, owedDonations: int, owedMembers: int}
      */
     public function collection(): array
     {
@@ -69,10 +69,9 @@ class DashboardOverview
             ->toBase()
             ->first();
 
-        $overdue = $subscriptionDues()
-            ->when($year !== null, fn ($q) => $q->where('item', '!=', $year))
+        $owed = Due::query()
             ->where('amount_remaining', '>', 0)
-            ->selectRaw('COALESCE(SUM(amount_remaining), 0) AS remaining, COUNT(DISTINCT member_id) AS members')
+            ->selectRaw('SUM(amount_remaining) AS remaining, SUM(CASE WHEN transaction_type = ? THEN amount_remaining ELSE 0 END) AS subscriptions, COUNT(DISTINCT member_id) AS members', [DueType::Subscription->value])
             ->toBase()
             ->first();
 
@@ -83,8 +82,10 @@ class DashboardOverview
             'percent' => $total > 0 ? (int) floor(((int) $current->paid) / $total * 100) : 0,
             'paidMembers' => (int) ($current->settled ?? 0),
             'chargedMembers' => (int) ($current->charged ?? 0),
-            'overdue' => (int) ($overdue->remaining ?? 0),
-            'overdueMembers' => (int) ($overdue->members ?? 0),
+            'owed' => (int) ($owed->remaining ?? 0),
+            'owedSubscriptions' => (int) ($owed->subscriptions ?? 0),
+            'owedDonations' => (int) ($owed->remaining ?? 0) - (int) ($owed->subscriptions ?? 0),
+            'owedMembers' => (int) ($owed->members ?? 0),
         ];
     }
 

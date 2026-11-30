@@ -44,8 +44,9 @@ class DashboardHomeTest extends TestCase
             ->assertSee('تحصيل اشتراك 2027')
             ->assertSee('50%')
             ->assertSee('1 من 2 عضو سددوا بالكامل')
-            ->assertSee('350')
-            ->assertSee('على 2 عضو')
+            ->assertSee('كل المستحقات على الأعضاء')
+            ->assertSee('800')
+            ->assertSee('اشتراكات 710 · تبرعات 90 · على 2 عضو')
             ->assertSee('فاطمة حسن إدريس')
             ->assertSeeText('−3,200')
             ->assertSee('طلبات تحديث البيانات')
@@ -111,6 +112,7 @@ class DashboardHomeTest extends TestCase
         Due::factory()->forMember($other)->amount(360)->state(['item' => '2027'])->create();
         Due::factory()->forMember($fatma)->amount(200)->state(['item' => '2026'])->create();
         Due::factory()->forMember($other)->amount(150)->state(['item' => '2026'])->create();
+        Due::factory()->forMember($other)->amount(90)->state(['item' => 'تبرع صيانة المقرات', 'transaction_type' => 'تبرعات'])->create();
 
         PaymentTransaction::factory()->create(['member_id' => $fatma->member_id, 'amount' => 360, 'item' => '2027']);
         PaymentTransaction::factory()->create(['item' => 'سرادق عزاء', 'amount' => 3200, 'transaction_cat' => 'سحب', 'transaction_type' => 'نثريات']);

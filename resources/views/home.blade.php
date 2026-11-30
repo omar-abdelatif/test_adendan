@@ -52,8 +52,8 @@
                 @if ($collection)
                     <x-nb.stat :label="'تحصيل اشتراك '.($collection['year'] ?? '')" :value="$collection['percent'].'%'" icon="pie-chart" tone="gold" :progress="$collection['percent']"
                                :note="$collection['chargedMembers'] ? number_format($collection['paidMembers']).' من '.number_format($collection['chargedMembers']).' عضو سددوا بالكامل' : 'لسه ما اتصدرش اشتراك السنة دي'" />
-                    <x-nb.stat label="مستحقات متأخرة" :value="$money($collection['overdue'])" unit="ج.م" icon="alert-circle" tone="terra"
-                               :note="'على '.number_format($collection['overdueMembers']).' عضو من سنين فاتت'" />
+                    <x-nb.stat label="كل المستحقات على الأعضاء" :value="$money($collection['owed'])" unit="ج.م" icon="alert-circle" tone="terra"
+                               :note="'اشتراكات '.$money($collection['owedSubscriptions']).' · تبرعات '.$money($collection['owedDonations']).' · على '.number_format($collection['owedMembers']).' عضو'" />
                 @endif
                 @if ($members && ! $balances)
                     <x-nb.stat label="أعضاء مفعّلين" :value="number_format($members['active'])" icon="users" tone="green"
