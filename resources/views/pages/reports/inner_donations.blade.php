@@ -39,7 +39,7 @@
                             <th>رقم العضوية</th>
                             <th>البند</th>
                             <th>رقم الإيصال</th>
-                            <th class="is-end">المبلغ</th>
+                            <th>المبلغ</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -50,7 +50,7 @@
                                 <td class="nb-num">{{ $donation->member_id }}</td>
                                 <td><x-nb.badge tone="gold">{{ $label($donation) }}</x-nb.badge></td>
                                 <td class="nb-num">{{ $donation->invoice_no ?? '—' }}</td>
-                                <td class="is-end nb-in" data-order="{{ $donation->amount }}"><x-nb.money :value="$donation->amount" /></td>
+                                <td class="nb-in" data-order="{{ $donation->amount }}"><x-nb.money :value="$donation->amount" /></td>
                             </tr>
                         @endforeach
                     </tbody>

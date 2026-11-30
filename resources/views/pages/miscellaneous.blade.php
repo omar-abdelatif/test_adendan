@@ -35,7 +35,7 @@
                         <th>التصنيف</th>
                         <th>التفاصيل</th>
                         <th>التاريخ</th>
-                        <th class="is-end">المبلغ</th>
+                        <th>المبلغ</th>
                         <th class="no-sort is-actions"></th>
                     </tr>
                 </thead>
@@ -52,7 +52,7 @@
                             <td><x-nb.badge tone="teal">{{ $misc->category }}</x-nb.badge></td>
                             <td>{{ $misc->other_category ?: '—' }}</td>
                             <td data-order="{{ $misc->created_at }}" class="nb-nowrap nb-muted">{{ $misc->created_at?->locale('ar')->translatedFormat('j F Y') }}</td>
-                            <td class="is-end nb-out" data-order="{{ $misc->amount }}"><x-nb.money :value="$misc->amount" /></td>
+                            <td class="nb-out" data-order="{{ $misc->amount }}"><x-nb.money :value="$misc->amount" /></td>
                             <td class="is-actions">
                                 <div class="nb-row-actions">
                                     <x-nb.icon-button icon="edit-2" label="تعديل" :open="'#misc-edit-'.$misc->id" />

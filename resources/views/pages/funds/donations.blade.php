@@ -46,7 +46,7 @@
             @else
                 <x-nb.table id="fund-donations" :order="[[0, 'desc']]" :page-length="50">
                     <thead>
-                        <tr><th>التاريخ</th><th>المتبرع</th><th>الإيصال</th><th>البند</th><th>الشهور</th><th>اتدفع في</th><th class="is-end">المبلغ</th><th class="no-sort is-actions"></th></tr>
+                        <tr><th>التاريخ</th><th>المتبرع</th><th>الإيصال</th><th>البند</th><th>الشهور</th><th>اتدفع في</th><th>المبلغ</th><th class="no-sort is-actions"></th></tr>
                     </thead>
                     <tbody>
                         @foreach ($donations as $donation)
@@ -57,7 +57,7 @@
                                 <td>{{ $donation->categoryLabel() ?? $fund->label() }}</td>
                                 <td>{{ $donation->monthsLabel() }}</td>
                                 <td><x-nb.badge :tone="$donation->account->value === 'bank' ? 'teal' : 'gold'">{{ $donation->account->label() }}</x-nb.badge></td>
-                                <td class="is-end nb-num nb-in" data-order="{{ $donation->amount }}"><x-nb.money :value="$donation->amount" /></td>
+                                <td class="nb-num nb-in" data-order="{{ $donation->amount }}"><x-nb.money :value="$donation->amount" /></td>
                                 <td class="is-actions"><div class="nb-row-actions"><x-nb.icon-button icon="printer" label="الإيصال" :href="route('funds.donations.receipt', [$fund, $donation])" target="_blank" /></div></td>
                             </tr>
                         @endforeach

@@ -51,9 +51,9 @@
                             <tr>
                                 <th>النوع</th>
                                 <th>البند</th>
-                                <th class="is-end">المطلوب</th>
-                                <th class="is-end">المدفوع</th>
-                                <th class="is-end">الباقي</th>
+                                <th>المطلوب</th>
+                                <th>المدفوع</th>
+                                <th>الباقي</th>
                                 <th class="no-sort is-actions"></th>
                             </tr>
                         </thead>
@@ -63,9 +63,9 @@
                                 <tr>
                                     <td><x-nb.badge :tone="$kind === 'إشتراك' ? 'teal' : 'gold'">{{ $kind }}</x-nb.badge></td>
                                     <td class="nb-strong">{{ $due->item }}</td>
-                                    <td class="is-end nb-num" data-order="{{ $due->total_amount }}"><x-nb.money :value="$due->total_amount" /></td>
-                                    <td class="is-end nb-num" data-order="{{ (int) $due->amount_paid }}"><x-nb.money :value="$due->amount_paid" /></td>
-                                    <td class="is-end" data-order="{{ $remaining }}">
+                                    <td class="nb-num" data-order="{{ $due->total_amount }}"><x-nb.money :value="$due->total_amount" /></td>
+                                    <td class="nb-num" data-order="{{ (int) $due->amount_paid }}"><x-nb.money :value="$due->amount_paid" /></td>
+                                    <td data-order="{{ $remaining }}">
                                         @if ($remaining > 0)
                                             <x-nb.money :value="$remaining" class="nb-out" />
                                         @else
@@ -93,7 +93,7 @@
                             <tr>
                                 <th>نوع المعاملة</th>
                                 <th>البند</th>
-                                <th class="is-end">المبلغ</th>
+                                <th>المبلغ</th>
                                 <th>نوع الدفع</th>
                                 <th>تاريخ الدفع</th>
                                 <th>رقم الإيصال</th>
@@ -105,7 +105,7 @@
                                 <tr>
                                     <td><x-nb.badge tone="teal">{{ $item->transaction_type }}</x-nb.badge></td>
                                     <td class="nb-strong">{{ $item->item }}</td>
-                                    <td class="is-end nb-in" data-order="{{ (int) $item->amount }}">@if ($item->amount) <x-nb.money :value="$item->amount" /> @else — @endif</td>
+                                    <td class="nb-in" data-order="{{ (int) $item->amount }}">@if ($item->amount) <x-nb.money :value="$item->amount" /> @else — @endif</td>
                                     <td>{{ $item->payment_cat }}</td>
                                     <td class="nb-num nb-nowrap">{{ $item->payment_date }}</td>
                                     <td class="nb-num">{{ $item->inv_no ?? '—' }}</td>

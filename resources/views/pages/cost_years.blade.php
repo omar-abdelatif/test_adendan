@@ -15,7 +15,7 @@
                     <tr>
                         <th>السنة</th>
                         <th>الفترة</th>
-                        <th class="is-end">قيمة الإشتراك</th>
+                        <th>قيمة الإشتراك</th>
                         <th class="no-sort is-actions"></th>
                     </tr>
                 </thead>
@@ -31,7 +31,7 @@
                                 </div>
                             </td>
                             <td class="nb-muted">يوليو {{ $year->year - 1 }} ← يونيو {{ $year->year }}</td>
-                            <td class="is-end nb-strong" data-order="{{ $year->cost }}"><x-nb.money :value="$year->cost" /></td>
+                            <td class="nb-strong" data-order="{{ $year->cost }}"><x-nb.money :value="$year->cost" /></td>
                             <td class="is-actions">
                                 <div class="nb-row-actions">
                                     <x-nb.icon-button icon="edit-2" label="تعديل" :open="'#year-edit-'.$year->id" />

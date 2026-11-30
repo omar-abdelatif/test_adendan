@@ -29,7 +29,7 @@
                         <th>رقم العضوية</th>
                         <th>العضو</th>
                         <th>رقم المحمول</th>
-                        <th class="is-end">مدفوعات الإشتراك</th>
+                        <th>مدفوعات الإشتراك</th>
                         <th>آخر سنة مدفوعة</th>
                     </tr>
                 </thead>
@@ -44,10 +44,10 @@
                                         <div class="nb-muted" style="padding: 8px 12px">مفيش مدفوعات إشتراك مسجلة.</div>
                                     @else
                                         <table class="nb-table">
-                                            <thead><tr><th>فترة الإشتراك</th><th>تاريخ الدفع</th><th>رقم الإيصال</th><th class="is-end">المبلغ</th></tr></thead>
+                                            <thead><tr><th>فترة الإشتراك</th><th>تاريخ الدفع</th><th>رقم الإيصال</th><th>المبلغ</th></tr></thead>
                                             <tbody>
                                                 @foreach ($payments as $subscription)
-                                                    <tr><td>{{ $subscription->item }}</td><td>{{ $subscription->payment_date ?? $subscription->created_at?->format('Y-m-d') }}</td><td>{{ $subscription->inv_no ?? '—' }}</td><td class="is-end"><x-nb.money :value="$subscription->amount" /></td></tr>
+                                                    <tr><td>{{ $subscription->item }}</td><td>{{ $subscription->payment_date ?? $subscription->created_at?->format('Y-m-d') }}</td><td>{{ $subscription->inv_no ?? '—' }}</td><td><x-nb.money :value="$subscription->amount" /></td></tr>
                                                 @endforeach
                                             </tbody>
                                         </table>
@@ -57,7 +57,7 @@
                             <td class="nb-num">{{ $subscriber->member_id }}</td>
                             <td class="nb-strong">{{ $subscriber->name }}</td>
                             <td class="nb-num" dir="ltr">{{ $phone($subscriber->mobile_no) }}</td>
-                            <td class="is-end nb-in" data-order="{{ $payments->sum('amount') }}"><x-nb.money :value="$payments->sum('amount')" /></td>
+                            <td class="nb-in" data-order="{{ $payments->sum('amount') }}"><x-nb.money :value="$payments->sum('amount')" /></td>
                             <td>{{ $payments->max('item') ?? '—' }}</td>
                         </tr>
                     @endforeach

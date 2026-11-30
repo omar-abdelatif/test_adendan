@@ -106,7 +106,7 @@
                                             <th scope="col">البند</th>
                                             <th scope="col">النوع</th>
                                             <th scope="col">التاريخ</th>
-                                            <th scope="col" class="is-end">المبلغ</th>
+                                            <th scope="col">المبلغ</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -128,7 +128,7 @@
                                                     @endif
                                                 </td>
                                                 <td class="nb-muted nb-nowrap">{{ $transaction->payment_date ? \Illuminate\Support\Carbon::parse($transaction->payment_date)->locale('ar')->translatedFormat('j F') : '—' }}</td>
-                                                <td class="is-end nb-nowrap {{ $isOut ? 'nb-out' : 'nb-in' }}">{{ $isOut ? '−' : '+' }}<x-nb.money :value="$transaction->amount" /></td>
+                                                <td class="nb-nowrap {{ $isOut ? 'nb-out' : 'nb-in' }}">{{ $isOut ? '−' : '+' }}<x-nb.money :value="$transaction->amount" /></td>
                                             </tr>
                                         @endforeach
                                     </tbody>

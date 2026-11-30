@@ -46,14 +46,14 @@
                     <x-nb.empty icon="credit-card" title="مفيش حالات نقدية" />
                 @else
                     <x-nb.table plain>
-                        <thead><tr><th>الحالة</th><th>المدة</th><th>الأفراد</th><th class="is-end">الدخل</th></tr></thead>
+                        <thead><tr><th>الحالة</th><th>المدة</th><th>الأفراد</th><th>الدخل</th></tr></thead>
                         <tbody>
                             @foreach ($cash as $case)
                                 <tr>
                                     <td class="nb-strong">{{ $case->name }}</td>
                                     <td>{{ $case->benefit_period->label() }}</td>
                                     <td class="nb-num">{{ $case->children() + 1 }}</td>
-                                    <td class="is-end nb-num" data-order="{{ $case->totalIncome() }}"><x-nb.money :value="$case->totalIncome()" /></td>
+                                    <td class="nb-num" data-order="{{ $case->totalIncome() }}"><x-nb.money :value="$case->totalIncome()" /></td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -31,7 +31,7 @@
                             <th>جهة التبرع</th>
                             <th>المدة</th>
                             <th>رقم الإيصال</th>
-                            <th class="is-end">المبلغ</th>
+                            <th>المبلغ</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -43,7 +43,7 @@
                                 <td>{{ $donator->donation_destination }}</td>
                                 <td>{{ $donator->donators?->duration ?? $donator->duration ?? '—' }}</td>
                                 <td class="nb-num">{{ $donator->invoice_id }}</td>
-                                <td class="is-end nb-in" data-order="{{ $donator->amount }}"><x-nb.money :value="$donator->amount" /></td>
+                                <td class="nb-in" data-order="{{ $donator->amount }}"><x-nb.money :value="$donator->amount" /></td>
                             </tr>
                         @endforeach
                     </tbody>
