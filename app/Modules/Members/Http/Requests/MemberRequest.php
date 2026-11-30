@@ -3,6 +3,7 @@
 namespace App\Modules\Members\Http\Requests;
 
 use App\Http\Controllers\Controller;
+use App\Models\Subscribers;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,6 +20,9 @@ class MemberRequest extends FormRequest
     public function rules(): array
     {
         $id = $this->routeIs('subscribe.update') ? $this->input('id') : null;
+        // A member already on file without the number can be edited before it is known.
+        $member = $id ? Subscribers::find($id) : null;
+        $required = fn (string $column) => $member && (int) $member->{$column} === 0 ? 'nullable' : 'required';
         $unique = fn (string $column) => Rule::unique('subscribers', $column)->ignore($id);
 
         return [
@@ -26,8 +30,8 @@ class MemberRequest extends FormRequest
             'member_id' => ['required', 'integer', 'min:1', $unique('member_id')],
             'name' => ['required', 'string', 'max:255'],
             'nickname' => ['nullable', 'string', 'max:255'],
-            'ssn' => ['required', 'digits:14', $unique('ssn')],
-            'mobile_no' => ['required', 'regex:/^01[0-9]{9}$/', $unique('mobile_no')],
+            'ssn' => [$required('ssn'), 'digits:14', $unique('ssn')],
+            'mobile_no' => [$required('mobile_no'), 'regex:/^01[0-9]{9}$/', $unique('mobile_no')],
             'another_mobile_no' => ['nullable', 'regex:/^01[0-9]{9}$/'],
             'address' => ['nullable', 'string', 'max:255'],
             'birthdate' => ['nullable', 'date'],

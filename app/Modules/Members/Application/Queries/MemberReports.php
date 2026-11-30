@@ -36,8 +36,9 @@ class MemberReports
 
     public function incomplete(): array
     {
-        $missingSsn = Subscribers::where('ssn', 0)->get();
-        $missingMobile = Subscribers::where('mobile_no', 0)->get();
+        // Unknown is null; older rows hold 0.
+        $missingSsn = Subscribers::where(fn ($q) => $q->whereNull('ssn')->orWhere('ssn', 0))->get();
+        $missingMobile = Subscribers::where(fn ($q) => $q->whereNull('mobile_no')->orWhere('mobile_no', 0))->get();
         $missingAddress = Subscribers::where(fn ($q) => $q->whereNull('address')->orWhere('address', ''))->get();
 
         return [

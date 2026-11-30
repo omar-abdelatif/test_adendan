@@ -112,7 +112,9 @@ class MembersController extends Controller
         $import = new MembersImport;
         Excel::import($import, $request->file('import'), null, ExcelFormat::XLSX);
 
-        return $this->success("تم استيراد {$import->imported} عضو بنجاح");
+        $notes = $import->notes();
+
+        return $this->success("تم استيراد {$import->imported} عضو بنجاح".($notes === '' ? '' : ". {$notes}"));
     }
 
     public function yearCost(string $year): JsonResponse

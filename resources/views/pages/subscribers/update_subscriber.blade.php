@@ -48,9 +48,9 @@
                         <x-nb.field label="الإسم الكامل" name="name" :value="$m->name" required span="2" />
                         <x-nb.field label="اللقب واسم الشهرة" name="nickname" :value="$m->nickname" />
                         <x-nb.field label="تاريخ الميلاد" name="birthdate" type="date" :value="$m->birthdate" />
-                        <x-nb.field label="الرقم القومي" name="ssn" inputmode="numeric" maxlength="14" dir="ltr" :value="$m->ssn" required />
+                        <x-nb.field label="الرقم القومي" name="ssn" inputmode="numeric" maxlength="14" dir="ltr" :value="$m->ssn ?: null" :required="(bool) $m->ssn" />
                         <x-nb.field label="الحالة الإجتماعية" name="martial_status" type="select" :options="['أعزب', 'متزوج', 'أرمل']" :value="$m->martial_status" />
-                        <x-nb.field label="رقم المحمول" name="mobile_no" type="tel" inputmode="numeric" dir="ltr" :value="$mobile" required />
+                        <x-nb.field label="رقم المحمول" name="mobile_no" type="tel" inputmode="numeric" dir="ltr" :value="$mobile" :required="(bool) $mobile" />
                         <x-nb.field label="رقم المحمول الاخر" name="another_mobile_no" type="tel" inputmode="numeric" dir="ltr" :value="$m->another_mobile_no" />
                         <x-nb.field label="تليفون المنزل" name="home_tel" type="tel" dir="ltr" :value="$m->home_tel" />
                         <x-nb.field label="العنوان" name="address" :value="$m->address" span="full" />
