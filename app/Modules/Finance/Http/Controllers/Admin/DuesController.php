@@ -67,6 +67,11 @@ class DuesController extends Controller
         $import = new DuesImport;
         Excel::import($import, $request->file('import-dues'), null, ExcelFormat::XLSX);
 
-        return $this->success("تم استيراد {$import->imported} مستحق بنجاح");
+        $notes = $import->notes();
+        $message = "تم استيراد {$import->imported} مستحق بنجاح".($notes === '' ? '' : ". {$notes}");
+
+        return $import->unknown
+            ? back()->with(['message' => $message, 'alert-type' => 'warning'])
+            : $this->success($message);
     }
 }
