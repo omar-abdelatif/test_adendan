@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Security;
 
-use App\Models\Due;
 use App\Models\News;
 use App\Models\Subscribers;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,28 +20,6 @@ class PublicEndpointsTest extends TestCase
             'ssn' => $ssn, 'birthdate' => '1990-01-01', 'mobile_no' => 1012345600 + $memberId,
             'address' => 'عنوان خاص', 'job' => 'مهندس', 'status' => 1,
         ]);
-    }
-
-    public function test_national_id_search_returns_dues_but_no_personal_data(): void
-    {
-        $this->member(15, 29001011234567);
-        Due::create(['member_id' => 15, 'item' => '2026', 'transaction_type' => 'إشتراك', 'total_amount' => 300, 'amount_paid' => 0, 'amount_remaining' => 300]);
-
-        $response = $this->postJson('/result', ['ssn' => '29001011234567'])->assertOk();
-
-        $this->assertSame(['name', 'member_id', 'status'], array_keys($response->json('data.member')));
-        $this->assertSame(300, (int) $response->json('data.subsDues.0.amount_remaining'));
-        $this->assertStringNotContainsString('عنوان خاص', $response->getContent());
-        $this->assertStringNotContainsString('29001011234567', $response->getContent());
-    }
-
-    public function test_national_id_search_is_rate_limited(): void
-    {
-        for ($i = 0; $i < 10; $i++) {
-            $this->postJson('/result', ['ssn' => "2900101123{$i}000"]);
-        }
-
-        $this->postJson('/result', ['ssn' => '29001011239999'])->assertStatus(429);
     }
 
     public function test_ocr_endpoint_needs_the_engine_key(): void

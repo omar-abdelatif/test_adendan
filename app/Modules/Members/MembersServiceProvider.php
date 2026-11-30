@@ -21,6 +21,5 @@ class MembersServiceProvider extends ServiceProvider
 
         Route::middleware(['web', 'auth'])->prefix('admin')->group(__DIR__.'/routes/web.php');
         Route::middleware('api')->prefix('api')->group(__DIR__.'/routes/api.php');
-        Route::middleware('web')->group(__DIR__.'/routes/site.php');
     }
 }

@@ -78,13 +78,18 @@ class ContentTest extends TestCase
         News::factory()->count(3)->create();
         $committee = AssociationCommittes::create(['name' => 'لجنة', 'boss' => 'رئيس', 'description' => 'وصف', 'tasks' => 'مهام']);
 
-        foreach (['/', '/all_news', '/board_members', '/assossiation_committees', "/assossiation_committees/assossiation_details/{$committee->id}", '/search', '/about', '/contact_us', '/donate_page'] as $page) {
+        foreach (['/', '/all_news', '/board_members', '/assossiation_committees', "/assossiation_committees/assossiation_details/{$committee->id}", '/about', '/contact_us', '/donate_page'] as $page) {
             $this->get($page)->assertOk();
         }
         $this->getJson('/api/news/all')->assertOk()->assertJsonCount(3);
         $this->getJson('/api/all_tombs')->assertOk();
         // The craftsmen page was taken off the website; the app still reads the list.
         $this->get('/workers/all')->assertNotFound();
+        // So were the inquiries pages (dues lookup, cemeteries, weddings).
+        $this->get('/search')->assertNotFound();
+        $this->get('/search-details/anyone')->assertNotFound();
+        $this->postJson('/result', ['ssn' => '29001011234567'])->assertNotFound();
+        $this->postJson('/store-member-main-data', [])->assertNotFound();
         $this->getJson('/api/all_workers')->assertOk();
     }
 

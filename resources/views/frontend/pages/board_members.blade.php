@@ -7,7 +7,7 @@
     <li class="breadcrumb-item active" aria-current="page">مجلس الإدارة</li>
 @endsection
 @section('kicker', 'مجلس الإدارة')
-@section('heading', 'اللي شايلين الأمانة')
+@section('heading', 'في خدمة أهل أدندان')
 @section('site')
     @php
         $chairs = $boards->where('position', 'رئيس مجلس الإدارة');

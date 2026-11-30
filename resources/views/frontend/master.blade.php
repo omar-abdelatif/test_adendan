@@ -34,8 +34,7 @@
             <h1 id="hero-title">أهل أدندان<br><em>دايماً مع بعض</em></h1>
             <p>من ١٩٠٨ وجمعية أدندان الخيرية بيت لأهل البلد في القاهرة: تكافل، وتراث، وانتماء.</p>
             <div class="hero__ctas">
-                <a class="btn btn--teal" href="{{ route('site.search') }}">استعلم عن اشتراكك <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></a>
-                <a class="btn btn--ghost" href="{{ route('site.about') }}">حكاية الجمعية</a>
+                <a class="btn btn--teal" href="{{ route('site.about') }}">حكاية الجمعية <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></a>
             </div>
             <ul class="stats" aria-label="الجمعية في أرقام">
                 <li><b class="num">١٩٠٨</b><span>سنة التأسيس</span></li>

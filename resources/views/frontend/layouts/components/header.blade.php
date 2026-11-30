@@ -12,10 +12,6 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-dash"/></svg>
             </a>
         @endauth
-        <a class="btn btn--teal header-cta" href="{{ route('site.search') }}">
-            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-            الإستعلامات
-        </a>
         <details class="menu">
             <summary aria-label="القائمة"><svg class="icon"><use href="#i-menu"/></svg></summary>
             <ul>
@@ -23,7 +19,6 @@
                 @auth
                     <li><a href="{{ route('home') }}" target="_blank">لوحة التحكم</a></li>
                 @endauth
-                <li><a href="{{ route('site.search') }}">الإستعلامات</a></li>
             </ul>
         </details>
     </div>
