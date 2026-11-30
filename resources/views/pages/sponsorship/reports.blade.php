@@ -53,7 +53,7 @@
                                     <td class="nb-strong">{{ $case->name }}</td>
                                     <td>{{ $case->benefit_period->label() }}</td>
                                     <td class="nb-num">{{ $case->children() + 1 }}</td>
-                                    <td class="is-end nb-num">{{ number_format($case->totalIncome()) }}</td>
+                                    <td class="is-end nb-num" data-order="{{ $case->totalIncome() }}"><x-nb.money :value="$case->totalIncome()" /></td>
                                 </tr>
                             @endforeach
                         </tbody>

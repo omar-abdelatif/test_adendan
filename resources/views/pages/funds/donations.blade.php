@@ -57,7 +57,7 @@
                                 <td>{{ $donation->categoryLabel() ?? $fund->label() }}</td>
                                 <td>{{ $donation->monthsLabel() }}</td>
                                 <td><x-nb.badge :tone="$donation->account->value === 'bank' ? 'teal' : 'gold'">{{ $donation->account->label() }}</x-nb.badge></td>
-                                <td class="is-end nb-num nb-in" data-order="{{ $donation->amount }}">{{ number_format($donation->amount) }}</td>
+                                <td class="is-end nb-num nb-in" data-order="{{ $donation->amount }}"><x-nb.money :value="$donation->amount" /></td>
                                 <td class="is-actions"><div class="nb-row-actions"><x-nb.icon-button icon="printer" label="الإيصال" :href="route('funds.donations.receipt', [$fund, $donation])" target="_blank" /></div></td>
                             </tr>
                         @endforeach

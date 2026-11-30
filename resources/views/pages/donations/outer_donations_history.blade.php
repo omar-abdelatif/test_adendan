@@ -35,12 +35,12 @@
                                 <td class="nb-num">{{ $donation->invoice_id }}</td>
                                 <td class="nb-strong">{{ $donation->donation_destination }}</td>
                                 <td><x-nb.badge tone="teal">{{ $donation->payment_method }}</x-nb.badge></td>
-                                <td class="is-end nb-in">{{ number_format($donation->amount) }}</td>
+                                <td class="is-end nb-in" data-order="{{ $donation->amount }}"><x-nb.money :value="$donation->amount" /></td>
                             </tr>
                         @endforeach
                     </tbody>
                     <tfoot>
-                        <tr><td colspan="4">الإجمالي</td><td class="is-end">{{ number_format($outerdonations->sum('amount')) }} ج.م</td></tr>
+                        <tr><td colspan="4">الإجمالي</td><td class="is-end"><x-nb.money :value="$outerdonations->sum('amount')" /></td></tr>
                     </tfoot>
                 </x-nb.table>
             @endif

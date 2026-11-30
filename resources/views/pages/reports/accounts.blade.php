@@ -78,7 +78,7 @@
                                                 <span class="nb-num">{{ $transaction->inv_no ?? '—' }}</span>
                                             @endif
                                         </td>
-                                        <td class="is-end nb-nowrap {{ $isIn($transaction) ? 'nb-in' : 'nb-out' }}" data-order="{{ $transaction->amount }}">{{ $isIn($transaction) ? '+' : '−' }}{{ number_format($transaction->amount) }}</td>
+                                        <td class="is-end nb-nowrap {{ $isIn($transaction) ? 'nb-in' : 'nb-out' }}" data-order="{{ $transaction->amount }}">{{ $isIn($transaction) ? '+' : '−' }}<x-nb.money :value="$transaction->amount" /></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -131,7 +131,7 @@
                                                     <span class="nb-muted">—</span>
                                                 @endif
                                             </td>
-                                            <td class="is-end nb-nowrap {{ $isIn($item) ? 'nb-in' : 'nb-out' }}" data-order="{{ $item->amount }}">{{ $isIn($item) ? '+' : '−' }}{{ number_format($item->amount) }}</td>
+                                            <td class="is-end nb-nowrap {{ $isIn($item) ? 'nb-in' : 'nb-out' }}" data-order="{{ $item->amount }}">{{ $isIn($item) ? '+' : '−' }}<x-nb.money :value="$item->amount" /></td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -180,7 +180,7 @@
                                                     <x-nb.badge tone="terra" dot>تحويل للبنك</x-nb.badge>
                                                 @endif
                                             </td>
-                                            <td class="is-end nb-nowrap {{ $isIn($item) ? 'nb-in' : 'nb-out' }}" data-order="{{ $item->amount }}">{{ $isIn($item) ? '+' : '−' }}{{ number_format($item->amount) }}</td>
+                                            <td class="is-end nb-nowrap {{ $isIn($item) ? 'nb-in' : 'nb-out' }}" data-order="{{ $item->amount }}">{{ $isIn($item) ? '+' : '−' }}<x-nb.money :value="$item->amount" /></td>
                                         </tr>
                                     @endforeach
                                 </tbody>

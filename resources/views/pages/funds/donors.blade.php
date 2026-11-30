@@ -49,7 +49,7 @@
                             <td class="nb-num" dir="ltr">{{ $phone($donor->mobile_number) }}</td>
                             <td><x-nb.badge :tone="$donor->donator_type === 'منتظم' ? 'green' : 'gold'">{{ $donor->donator_type }}</x-nb.badge></td>
                             <td class="nb-num" data-order="{{ $donor->fund_count }}">{{ $donor->fund_count ?: '—' }}</td>
-                            <td class="nb-num" data-order="{{ (int) $donor->fund_total }}">{{ $donor->fund_total ? number_format($donor->fund_total).' ج.م' : '—' }}</td>
+                            <td class="nb-num" data-order="{{ (int) $donor->fund_total }}">@if ($donor->fund_total) <x-nb.money :value="$donor->fund_total" /> @else — @endif</td>
                             <td class="nb-num nb-muted" data-order="{{ $donor->fund_last ?? '0000' }}">{{ $donor->fund_last ? \Illuminate\Support\Carbon::parse($donor->fund_last)->format('Y-m-d') : '—' }}</td>
                             <td class="is-actions">
                                 <div class="nb-row-actions">

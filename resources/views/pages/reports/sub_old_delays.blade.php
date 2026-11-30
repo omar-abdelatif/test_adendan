@@ -60,9 +60,9 @@
                                 <td class="nb-strong">{{ $row->name }}</td>
                                 <td class="nb-num">{{ $row->member_id }}</td>
                                 <td>{{ $row->item }}</td>
-                                <td class="is-end nb-num">{{ number_format($row->total_amount) }}</td>
-                                <td class="is-end nb-num">{{ number_format((int) $row->amount_paid) }}</td>
-                                <td class="is-end {{ $remaining ? 'nb-out' : 'nb-muted' }}" data-order="{{ $remaining }}">{{ number_format($remaining) }}</td>
+                                <td class="is-end nb-num" data-order="{{ $row->total_amount }}"><x-nb.money :value="$row->total_amount" /></td>
+                                <td class="is-end nb-num" data-order="{{ (int) $row->amount_paid }}"><x-nb.money :value="$row->amount_paid" /></td>
+                                <td class="is-end {{ $remaining ? 'nb-out' : 'nb-muted' }}" data-order="{{ $remaining }}"><x-nb.money :value="$remaining" /></td>
                                 <td>{!! $remaining > 0 ? '<span class="nb-badge nb-badge--terra">عليه باقي</span>' : '<span class="nb-badge nb-badge--green">مسدد</span>' !!}</td>
                             </tr>
                         @endforeach

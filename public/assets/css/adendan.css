@@ -379,6 +379,8 @@ body.nb a.nb-chip.is-on { color: #FFFFFF; }
 .nb-table tfoot td { padding: 12px 14px; background: var(--nb-sand); font-weight: 800; border-top: 1px solid var(--nb-border); }
 .nb-table .is-end { text-align: end; }
 .nb-table .is-center { text-align: center; }
+/* A phone number reads left to right but lines up with its header like every other cell. */
+.nb-table td[dir="ltr"] { text-align: right; }
 .nb-table .is-actions { text-align: end; width: 1%; white-space: nowrap; }
 .nb-table .nb-cell-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .nb-table .nb-cell-main strong { display: block; font-weight: 800; white-space: nowrap; }
@@ -425,10 +427,12 @@ body.nb a.nb-chip.is-on { color: #FFFFFF; }
 .dataTables_paginate .ellipsis { padding: 0 4px; color: var(--nb-muted); }
 .dataTables_processing { position: absolute; inset-inline: 0; top: 60px; margin: auto; width: 180px; text-align: center; padding: 10px; background: var(--nb-card); border: 1px solid var(--nb-border); border-radius: 12px; box-shadow: var(--nb-shadow); font-weight: 700; z-index: 2; }
 .dataTables_empty { text-align: center !important; color: var(--nb-muted) !important; padding: 34px 14px !important; }
-table.dataTable thead th.sorting, table.dataTable thead th.sorting_asc, table.dataTable thead th.sorting_desc { cursor: pointer; position: relative; padding-inline-end: 26px; }
-table.dataTable thead th.sorting::after, table.dataTable thead th.sorting_asc::after, table.dataTable thead th.sorting_desc::after { position: absolute; inset-inline-end: 10px; font-size: 10px; opacity: .45; content: '▲▼'; letter-spacing: -2px; }
-table.dataTable thead th.sorting_asc::after { content: '▲'; opacity: .9; color: var(--nb-teal); }
-table.dataTable thead th.sorting_desc::after { content: '▼'; opacity: .9; color: var(--nb-teal); }
+table.dataTable thead th:is(.sorting, .sorting_asc, .sorting_desc) { cursor: pointer; }
+/* The arrow sits beside the header's text, on the side away from the edge the cells line up with. */
+table.dataTable thead th:is(.sorting, .sorting_asc, .sorting_desc):not(.is-end)::after,
+table.dataTable thead th.is-end:is(.sorting, .sorting_asc, .sorting_desc)::before { display: inline-block; margin-inline: 6px; font-size: 10px; opacity: .45; content: '▲▼'; letter-spacing: -2px; }
+table.dataTable thead th.sorting_asc:not(.is-end)::after, table.dataTable thead th.is-end.sorting_asc::before { content: '▲'; opacity: .9; color: var(--nb-teal); }
+table.dataTable thead th.sorting_desc:not(.is-end)::after, table.dataTable thead th.is-end.sorting_desc::before { content: '▼'; opacity: .9; color: var(--nb-teal); }
 table.dataTable td.dt-control { cursor: pointer; width: 34px; text-align: center; }
 table.dataTable td.dt-control::before { content: '+'; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--nb-teal-soft); color: var(--nb-teal); font-weight: 800; }
 table.dataTable tr.dt-hasChild td.dt-control::before { content: '−'; background: var(--nb-teal); color: #FFFFFF; }

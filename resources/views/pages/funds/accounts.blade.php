@@ -48,7 +48,7 @@
                                         <span class="nb-num">{{ $transaction->inv_no ?: '—' }}</span>
                                     @endif
                                 </td>
-                                <td class="is-end nb-nowrap {{ $isIn($transaction) ? 'nb-in' : 'nb-out' }}" data-order="{{ $transaction->amount }}">{{ $isIn($transaction) ? '+' : '−' }}{{ number_format($transaction->amount) }}</td>
+                                <td class="is-end nb-nowrap {{ $isIn($transaction) ? 'nb-in' : 'nb-out' }}" data-order="{{ $transaction->amount }}">{{ $isIn($transaction) ? '+' : '−' }}<x-nb.money :value="$transaction->amount" /></td>
                             </tr>
                         @endforeach
                     </tbody>

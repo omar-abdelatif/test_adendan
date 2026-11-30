@@ -31,7 +31,7 @@
                                 </div>
                             </td>
                             <td class="nb-muted">يوليو {{ $year->year - 1 }} ← يونيو {{ $year->year }}</td>
-                            <td class="is-end nb-strong">{{ number_format($year->cost) }} <small class="nb-muted">ج.م</small></td>
+                            <td class="is-end nb-strong" data-order="{{ $year->cost }}"><x-nb.money :value="$year->cost" /></td>
                             <td class="is-actions">
                                 <div class="nb-row-actions">
                                     <x-nb.icon-button icon="edit-2" label="تعديل" :open="'#year-edit-'.$year->id" />

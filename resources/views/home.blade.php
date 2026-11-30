@@ -128,7 +128,7 @@
                                                     @endif
                                                 </td>
                                                 <td class="nb-muted nb-nowrap">{{ $transaction->payment_date ? \Illuminate\Support\Carbon::parse($transaction->payment_date)->locale('ar')->translatedFormat('j F') : '—' }}</td>
-                                                <td class="is-end nb-nowrap {{ $isOut ? 'nb-out' : 'nb-in' }}">{{ $isOut ? '−' : '+' }}{{ $money($transaction->amount) }}</td>
+                                                <td class="is-end nb-nowrap {{ $isOut ? 'nb-out' : 'nb-in' }}">{{ $isOut ? '−' : '+' }}<x-nb.money :value="$transaction->amount" /></td>
                                             </tr>
                                         @endforeach
                                     </tbody>

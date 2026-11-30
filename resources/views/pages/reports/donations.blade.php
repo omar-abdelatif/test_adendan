@@ -43,7 +43,7 @@
                                 <td>{{ $donator->donation_destination }}</td>
                                 <td>{{ $donator->donators?->duration ?? $donator->duration ?? '—' }}</td>
                                 <td class="nb-num">{{ $donator->invoice_id }}</td>
-                                <td class="is-end nb-in" data-order="{{ $donator->amount }}">{{ number_format($donator->amount) }}</td>
+                                <td class="is-end nb-in" data-order="{{ $donator->amount }}"><x-nb.money :value="$donator->amount" /></td>
                             </tr>
                         @endforeach
                     </tbody>

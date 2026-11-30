@@ -47,7 +47,7 @@ class DashboardHomeTest extends TestCase
             ->assertSee('350')
             ->assertSee('على 2 عضو')
             ->assertSee('فاطمة حسن إدريس')
-            ->assertSee('−3,200', false)
+            ->assertSeeText('−3,200')
             ->assertSee('طلبات تحديث البيانات')
             ->assertSee('منى عوض');
     }

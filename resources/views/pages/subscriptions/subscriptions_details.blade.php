@@ -63,11 +63,11 @@
                                 <tr>
                                     <td><x-nb.badge :tone="$kind === 'إشتراك' ? 'teal' : 'gold'">{{ $kind }}</x-nb.badge></td>
                                     <td class="nb-strong">{{ $due->item }}</td>
-                                    <td class="is-end nb-num">{{ number_format($due->total_amount) }}</td>
-                                    <td class="is-end nb-num">{{ number_format((int) $due->amount_paid) }}</td>
-                                    <td class="is-end">
+                                    <td class="is-end nb-num" data-order="{{ $due->total_amount }}"><x-nb.money :value="$due->total_amount" /></td>
+                                    <td class="is-end nb-num" data-order="{{ (int) $due->amount_paid }}"><x-nb.money :value="$due->amount_paid" /></td>
+                                    <td class="is-end" data-order="{{ $remaining }}">
                                         @if ($remaining > 0)
-                                            <span class="nb-out">{{ number_format($remaining) }}</span>
+                                            <x-nb.money :value="$remaining" class="nb-out" />
                                         @else
                                             <x-nb.badge tone="green" dot>مسدد</x-nb.badge>
                                         @endif
@@ -105,7 +105,7 @@
                                 <tr>
                                     <td><x-nb.badge tone="teal">{{ $item->transaction_type }}</x-nb.badge></td>
                                     <td class="nb-strong">{{ $item->item }}</td>
-                                    <td class="is-end nb-in">{{ $item->amount ? number_format($item->amount) : '—' }}</td>
+                                    <td class="is-end nb-in" data-order="{{ (int) $item->amount }}">@if ($item->amount) <x-nb.money :value="$item->amount" /> @else — @endif</td>
                                     <td>{{ $item->payment_cat }}</td>
                                     <td class="nb-num nb-nowrap">{{ $item->payment_date }}</td>
                                     <td class="nb-num">{{ $item->inv_no ?? '—' }}</td>
