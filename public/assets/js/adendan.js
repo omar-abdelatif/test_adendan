@@ -59,6 +59,19 @@
         $(document.querySelector(tab.dataset.nbTab)).find('table.dataTable').DataTable().columns.adjust();
     });
 
+    /* ---------- printing: every row of the tables on show, not only the open page ---------- */
+    let printed = [];
+    window.addEventListener('beforeprint', () => {
+        if (!$.fn.dataTable) return;
+        printed = $.fn.dataTable.tables({ visible: true }).map((t) => $(t).DataTable()).filter((dt) => !dt.settings()[0].oFeatures.bServerSide)
+            .map((dt) => ({ dt, length: dt.page.len(), page: dt.page() }));
+        printed.forEach(({ dt }) => dt.page.len(-1).draw(false));
+    });
+    window.addEventListener('afterprint', () => {
+        printed.forEach(({ dt, length, page }) => { dt.page.len(length).draw(false); dt.page(page).draw(false); });
+        printed = [];
+    });
+
     /* ---------- file inputs: show the chosen name ---------- */
     document.addEventListener('change', (e) => {
         const input = e.target.closest('.nb-file input[type=file]');

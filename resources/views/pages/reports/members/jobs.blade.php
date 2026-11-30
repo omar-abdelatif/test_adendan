@@ -8,7 +8,7 @@
     $phone = fn ($n) => $n ? '0'.ltrim((string) $n, '0') : '—';
 @endphp
 
-    <div class="nb-split">
+    <div class="nb-stack">
         <div class="nb-stack">
             <x-nb.card title="بحث بالوظيفة" icon="search">
                 <form action="{{ route('reports.members') }}" method="GET" class="nb-row" style="align-items: flex-end">
@@ -29,7 +29,7 @@
                                 <tr>
                                     <td class="nb-strong">{{ $item->name }}</td>
                                     <td><x-nb.badge tone="teal">{{ $item->job }}</x-nb.badge></td>
-                                    <td class="nb-num">{{ $item->ssn }}</td>
+                                    <td class="nb-num">{{ $item->ssn ?: '—' }}</td>
                                     <td class="nb-num" dir="ltr">{{ $phone($item->mobile_no) }}</td>
                                     <td>{{ $item->address ?: '—' }}</td>
                                     <td><x-nb.member-status :status="$item->status" /></td>

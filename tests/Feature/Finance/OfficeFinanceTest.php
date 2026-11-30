@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Models\CostYears;
 use App\Models\Donations;
 use App\Models\Donators;
 use App\Models\Due;
@@ -215,6 +216,37 @@ class OfficeFinanceTest extends TestCase
         $this->assertSame(3, PaymentTransaction::count());
     }
 
+    public function test_inner_and_outer_donations_are_tabs_of_one_page(): void
+    {
+        $this->actingAsStaff('التقارير');
+        $member = Subscribers::factory()->create(['name' => 'عضو متبرع']);
+        Donations::create(['member_id' => $member->member_id, 'subscribers_id' => $member->id, 'amount' => 70, 'donation_type' => 'مادي', 'donation_category' => 'تبرع صيانة المقرات', 'payment_date' => '2026-01-01']);
+        OuterDonations::create(['name' => 'متبرع خارجي', 'donator_type' => 'موسمي', 'invoice_id' => 5, 'amount' => 90, 'donation_destination' => 'الخزنة', 'donators_id' => 1]);
+
+        // Whatever the category is called, it has its own total and filter.
+        $this->get('/admin/reports/donations')->assertOk()
+            ->assertSee('عضو متبرع')->assertSee('متبرع خارجي')
+            ->assertSee('data-value="تبرع صيانة المقرات"', false);
+        $this->get('/admin/reports/inner_donations')->assertRedirect(route('reports.donations', ['tab' => 'inner']));
+    }
+
+    public function test_the_subscriptions_report_reads_what_is_paid_and_left_from_the_dues(): void
+    {
+        $this->actingAsStaff('التقارير');
+        CostYears::create(['year' => 2026, 'cost' => 60]);
+        $member = Subscribers::factory()->create();
+        Due::factory()->forMember($member)->create(['item' => '2026', 'transaction_type' => 'إشتراك', 'total_amount' => 60, 'amount_paid' => 20, 'amount_remaining' => 40]);
+        foreach (['من 2019 الى 2021', '2025'] as $item) {
+            PaymentTransaction::factory()->create(['member_id' => $member->member_id, 'transaction_type' => 'إشتراك', 'payment_cat' => 'كلي', 'item' => $item]);
+        }
+
+        $page = $this->get('/admin/reports/all')->assertOk();
+
+        $this->assertEquals(20, $page->viewData('sumTotalCurrentSubscriptionDuesPaid'));
+        $this->assertEquals(40, $page->viewData('sumTotalCurrentSubscriptionDuesLeft'));
+        $page->assertSee('<td class="nb-num">2025</td>', false);
+    }
+
     public function test_finance_report_pages_render(): void
     {
         $this->actingAsStaff('التقارير', 'النثريات', 'الإشتراك السنوي', 'الاشتراكات');
@@ -222,7 +254,7 @@ class OfficeFinanceTest extends TestCase
         Due::factory()->forMember($member)->create();
         PaymentTransaction::factory()->create(['member_id' => $member->member_id]);
 
-        foreach (['reports/all', 'reports/accounts', 'reports/accounts?tab=bank', 'reports/accounts?tab=online', 'reports/search', 'reports/search?amount=100&optype=>', 'reports/donations', 'reports/inner_donations', 'miscellaneous/miscellaneous/all', 'costyears/costyears/all', "subscription/history/{$member->id}"] as $page) {
+        foreach (['reports/all', 'reports/accounts', 'reports/accounts?tab=bank', 'reports/accounts?tab=online', 'reports/search', 'reports/search?amount=100&optype=>', 'reports/donations', 'reports/donations?tab=outer', 'miscellaneous/miscellaneous/all', 'costyears/costyears/all', "subscription/history/{$member->id}"] as $page) {
             $this->get('/admin/'.$page)->assertOk();
         }
     }

@@ -27,15 +27,6 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class FinanceReports
 {
-    /** Donation categories shown as separate totals on the inner-donations page. */
-    private const DONATION_CATEGORIES = [
-        'donationDeathCarSum' => 'ص.سيارة',
-        'donationTombsSum' => 'مقابر قديمة',
-        'donationHeadquartersSum' => 'ص.مقر',
-        'donationAffiliateSum' => 'تبرع إنتساب',
-        'donationDevSum' => 'تبرع تنمية',
-    ];
-
     public function __construct(private readonly Treasury $treasury) {}
 
     public function subscriptions(): array
@@ -58,9 +49,8 @@ class FinanceReports
             'sumTotalSubscriptionDues' => $subscriptionDues()->where('item', '!=', $currentYear)->sum('amount_remaining'),
             'subscriptionSumDuePaied' => $subscriptionDues()->sum('amount_paid'),
             'sumTotalCurrentSubscriptionDues' => $subscriptionDues()->where('item', $currentYear)->sum('total_amount'),
-            'sumTotalCurrentSubscriptionDuesPaid' => PaymentTransaction::inFund(Fund::General)->whereIn('transaction_type', TransactionType::subscriptionValues())
-                ->where('item', $currentYear)
-                ->sum('amount'),
+            'sumTotalCurrentSubscriptionDuesPaid' => $subscriptionDues()->where('item', $currentYear)->sum('amount_paid'),
+            'sumTotalCurrentSubscriptionDuesLeft' => $subscriptionDues()->where('item', $currentYear)->sum('amount_remaining'),
         ];
     }
 
@@ -135,25 +125,13 @@ class FinanceReports
         ];
     }
 
-    public function innerDonations(): array
+    public function donations(): array
     {
-        $totals = Donations::query()
-            ->whereIn('donation_category', self::DONATION_CATEGORIES)
-            ->groupBy('donation_category')
-            ->selectRaw('donation_category, SUM(amount) as total')
-            ->pluck('total', 'donation_category');
-
-        $sums = array_map(fn (string $category) => (int) ($totals[$category] ?? 0), self::DONATION_CATEGORIES);
-
-        return $sums + [
-            'donations' => Donations::latest('id')->get(),
+        return [
+            'donations' => Donations::with('subscribers:id,name')->latest('id')->get(),
             'sumTotalDuesDonations' => Due::where('transaction_type', DueType::Donation->value)->sum('amount_remaining'),
+            'donators' => OuterDonations::with('donators:id,duration')->latest('id')->get(),
         ];
-    }
-
-    public function outerDonations(): array
-    {
-        return ['donators' => OuterDonations::latest('id')->get()];
     }
 
     /**

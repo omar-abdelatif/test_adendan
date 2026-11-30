@@ -5,14 +5,15 @@
         'reports.accounts' => 'الخزنة والبنك والأونلاين',
         'reports.subscriptions' => 'الإشتراكات',
         'reports.search' => 'متأخرات الإشتراك',
-        'reports.innerDonations' => 'التبرعات الداخلية',
-        'reports.donations' => 'التبرعات الخارجية',
+        'reports.donations' => 'التبرعات',
         'reports.updateRequests' => 'طلبات التحديث',
-        'reports.subscribersData' => 'بيانات للمراجعة',
         'reports.incompete' => 'البيانات الناقصة',
-        'reports.associates' => 'المنتسبين',
-        'reports.members' => 'السكن والسن والوظائف',
+        'reports.members' => 'السكن والسن والوظائف والمنتسبين',
     ];
+    // That page needs the users permission, so without it the link only leads to a refusal.
+    if (! $user->can('المستخدمين')) {
+        unset($reports['reports.updateRequests']);
+    }
     $staff = ['user.index' => 'المستخدمين', 'roles.index' => 'الأدوار', 'permissions.index' => 'الصلاحيات'];
 @endphp
 <aside class="nb-side" id="nb-side" aria-label="القائمة الرئيسية">

@@ -2,8 +2,6 @@
 
 namespace App\Modules\Members\Application\Queries;
 
-use App\Models\OcrData;
-use App\Models\SearchedData;
 use App\Models\Subscribers;
 
 /** Read-only lists for the member report pages; each returns its view's variables. */
@@ -17,7 +15,8 @@ class MemberReports
 
     public function byBirthYear(?string $date): array
     {
-        $year = $date ? (int) date('Y', strtotime($date)) : 0;
+        // A bare year must not go through strtotime(): it reads 1950 as the time 19:50.
+        $year = preg_match('/^\s*(\d{4})(?!\d)/', (string) $date, $match) ? (int) $match[1] : 0;
 
         return $this->search('ageKey', 'ages', $year > 0 ? $date : null, 'برجاء إدخال سنة ميلاد صحيح',
             fn () => Subscribers::whereYear('birthdate', $year)->get());
@@ -37,23 +36,23 @@ class MemberReports
     public function incomplete(): array
     {
         // Unknown is null; older rows hold 0.
-        $missingSsn = Subscribers::where(fn ($q) => $q->whereNull('ssn')->orWhere('ssn', 0))->get();
-        $missingMobile = Subscribers::where(fn ($q) => $q->whereNull('mobile_no')->orWhere('mobile_no', 0))->get();
-        $missingAddress = Subscribers::where(fn ($q) => $q->whereNull('address')->orWhere('address', ''))->get();
+        $members = fn () => Subscribers::query()->billable();
+        $missingSsn = $members()->where(fn ($q) => $q->whereNull('ssn')->orWhere('ssn', 0))->get();
+        $wrongSsn = $members()->where('ssn', '>', 0)->whereRaw('CHAR_LENGTH(ssn) <> 14')->get();
+        $missingMobile = $members()->where(fn ($q) => $q->whereNull('mobile_no')->orWhere('mobile_no', 0))->get();
+        $missingAddress = $members()->where(fn ($q) => $q->whereNull('address')->orWhere('address', ''))->get();
+        $missingBirthdate = $members()->whereNull('birthdate')->get();
 
         return [
             'incompleteSSN' => $missingSsn,
             'incompleteSSNCount' => $missingSsn->count(),
+            'wrongSSN' => $wrongSsn,
+            'incompleteBirthdate' => $missingBirthdate,
             'incompleteMobile' => $missingMobile,
             'incompleteMobileCount' => $missingMobile->count(),
             'incompleteAddress' => $missingAddress,
             'incompleteAddressCount' => $missingAddress->count(),
         ];
-    }
-
-    public function pendingProfileChanges(): array
-    {
-        return ['data' => SearchedData::latest('id')->get(), 'ocr' => OcrData::latest('id')->get()];
     }
 
     private function search(string $keyName, string $resultName, ?string $keyword, string $emptyMessage, callable $query): array

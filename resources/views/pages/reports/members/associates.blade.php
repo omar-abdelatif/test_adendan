@@ -2,14 +2,6 @@
     $phone = fn ($n) => $n ? '0'.ltrim((string) $n, '0') : '—';
     $active = $associates->where('status', 1)->count();
 @endphp
-@extends('layouts.master')
-@section('title', 'تقرير المنتسبين')
-@section('content')
-    <x-nb.page title="المنتسبين" subtitle="الأعضاء بعضوية إنتساب" :crumbs="['التقارير']">
-        <x-slot:actions>
-            <x-nb.button variant="ghost" icon="printer" onclick="window.print()">طباعة</x-nb.button>
-        </x-slot:actions>
-    </x-nb.page>
 
     <div class="nb-stack">
         <x-nb.stats>
@@ -30,7 +22,7 @@
                             <td><div class="nb-cell-main"><x-nb.avatar :name="$associate->name" size="sm" /><strong>{{ $associate->name }}</strong></div></td>
                             <td class="nb-num" dir="ltr">{{ $phone($associate->mobile_no) }}</td>
                             <td>{{ $associate->address ?: '—' }}</td>
-                            <td class="nb-num">{{ $associate->birthdate }}</td>
+                            <td class="nb-num">{{ $associate->birthdate ?: '—' }}</td>
                             <td>{{ $associate->job ?: '—' }}</td>
                             <td><x-nb.member-status :status="$associate->status" /></td>
                         </tr>
@@ -39,4 +31,3 @@
             </x-nb.table>
         </x-nb.card>
     </div>
-@endsection

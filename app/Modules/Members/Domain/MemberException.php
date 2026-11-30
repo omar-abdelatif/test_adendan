@@ -21,9 +21,4 @@ class MemberException extends DomainException
     {
         return new self('لا يوجد عضو بهذه البيانات.');
     }
-
-    public static function nothingToUpdate(): self
-    {
-        return new self('لا توجد بيانات لتحديثها');
-    }
 }

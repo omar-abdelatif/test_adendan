@@ -13,16 +13,17 @@ class MemberReportsController extends Controller
         $this->middleware('permission:التقارير');
     }
 
-    /** Where members live, their ages and their jobs: one page, a tab each. */
+    /** Where members live, their ages, their jobs and the associates: one page, a tab each. */
     public function members(Request $request)
     {
-        $tab = in_array($request->query('tab'), ['location', 'age', 'jobs'], true) ? $request->query('tab') : 'location';
+        $tab = in_array($request->query('tab'), ['location', 'age', 'jobs', 'associates'], true) ? $request->query('tab') : 'location';
 
         return view('pages.reports.members', [
             'tab' => $tab,
             'location' => $this->reports->byAddress($request->input('address')),
             'age' => $this->reports->byBirthYear($request->input('birthdate')),
             'jobs' => $this->reports->byJob($request->input('search')),
+            ...$this->reports->associates(),
         ]);
     }
 
@@ -44,16 +45,11 @@ class MemberReportsController extends Controller
 
     public function associates()
     {
-        return view('pages.reports.associates', $this->reports->associates());
+        return redirect()->route('reports.members', ['tab' => 'associates']);
     }
 
     public function incomplete()
     {
         return view('pages.reports.incomplete', $this->reports->incomplete());
-    }
-
-    public function pendingChanges()
-    {
-        return view('pages.reports.subscribers_data_update', $this->reports->pendingProfileChanges());
     }
 }

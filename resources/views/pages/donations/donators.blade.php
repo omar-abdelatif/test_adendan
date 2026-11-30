@@ -4,7 +4,7 @@
 @section('content')
     <x-nb.page title="المتبرعين" subtitle="المتبرعين من بره العضوية، وتبرعاتهم الخارجية" :crumbs="['الأعضاء والمالية']">
         <x-slot:actions>
-            <x-nb.button variant="ghost" icon="bar-chart-2" :href="route('reports.donations')">تقرير التبرعات الخارجية</x-nb.button>
+            <x-nb.button variant="ghost" icon="bar-chart-2" :href="route('reports.donations', ['tab' => 'outer'])">تقرير التبرعات الخارجية</x-nb.button>
             <x-nb.button icon="plus" open="#donor-add">إضافة متبرع</x-nb.button>
         </x-slot:actions>
     </x-nb.page>

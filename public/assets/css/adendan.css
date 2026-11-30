@@ -305,7 +305,7 @@ body.nb a.nb-icon-btn { color: var(--nb-teal); }
 .nb-card__actions { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .nb-card__body { padding: 18px 20px; }
 .nb-card__foot { padding: 14px 20px; border-top: 1px solid var(--nb-border); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-.nb-card--flush .nb-card__body { padding: 0; }
+.nb-card--flush > .nb-card__body { padding: 0; }
 .nb-card--teal { background: var(--nb-teal); color: #FFFFFF; border-color: var(--nb-teal); }
 .nb-card--teal :is(h2, h3, .nb-card__title) { color: #FFFFFF; }
 .nb-tone-gold .nb-card__icon { background: var(--nb-gold-soft); color: var(--nb-gold-ink); }
@@ -530,7 +530,7 @@ body.nb-modal-open { overflow: hidden; }
 .nb-confirm strong { font-size: 17px; }
 
 /* ---------- Tabs ---------- */
-.nb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--nb-border); padding: 0 12px; overflow-x: auto; }
+.nb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--nb-border); padding: 0 12px; overflow: auto hidden; }
 .nb-tabs button, .nb-tabs a { border: 0; background: none; padding: 12px 14px; font-weight: 800; color: var(--nb-muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; }
 .nb-tabs .is-on { color: var(--nb-teal); border-bottom-color: var(--nb-teal); }
 .nb-tabs em { font-style: normal; font-size: 12px; background: var(--nb-sand); border-radius: 999px; padding: 0 8px; color: var(--nb-text); }
@@ -819,4 +819,6 @@ body.nb-guest { margin: 0; background: var(--nb-cream); font: 500 15px/1.7 'Cair
     body.nb { background: #FFFFFF; }
     .nb-content { padding: 0; }
     .nb-card { box-shadow: none; }
+    .nb-tabs, .nb-chips:has(> .nb-chip) { display: none !important; }
+    .nb-table tr { break-inside: avoid; }
 }

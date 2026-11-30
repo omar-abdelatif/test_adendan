@@ -65,7 +65,7 @@ Route::controller(FinanceReportsController::class)->group(function () {
     Route::get('reports/safe', 'safe')->name('reports.safe');
     Route::get('reports/bank', 'bank')->name('bankTransactios');
     Route::get('reports/search', 'oldDues')->name('reports.search');
-    Route::get('reports/donations', 'outerDonations')->name('reports.donations');
+    Route::get('reports/donations', 'donations')->name('reports.donations');
     Route::get('reports/inner_donations', 'innerDonations')->name('reports.innerDonations');
 });
 

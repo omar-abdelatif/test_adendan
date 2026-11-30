@@ -37,14 +37,18 @@ class FinanceReportsController extends Controller
         return redirect()->route('reports.accounts', ['tab' => 'bank']);
     }
 
-    public function innerDonations()
+    /** Members' donations and outside donors' donations on one page, a tab each. */
+    public function donations(Request $request)
     {
-        return view('pages.reports.inner_donations', $this->reports->innerDonations());
+        $tab = in_array($request->query('tab'), ['inner', 'outer'], true) ? $request->query('tab') : 'inner';
+
+        return view('pages.reports.donations', ['tab' => $tab, ...$this->reports->donations()]);
     }
 
-    public function outerDonations()
+    /** The old link opens the matching tab. */
+    public function innerDonations()
     {
-        return view('pages.reports.donations', $this->reports->outerDonations());
+        return redirect()->route('reports.donations', ['tab' => 'inner']);
     }
 
     public function oldDues(Request $request)

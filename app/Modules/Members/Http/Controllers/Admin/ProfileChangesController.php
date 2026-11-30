@@ -3,69 +3,19 @@
 namespace App\Modules\Members\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\OcrData;
-use App\Models\SearchedData;
 use App\Models\UserUpdateStaging;
 use App\Modules\Members\Application\Actions\ApplyProfileChanges;
 use App\Modules\Members\Domain\MemberException;
-use App\Modules\Shared\Http\Concerns\RespondsWithAlerts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Staff approve or reject member data sent from the website, the OCR engine and the app. */
+/** Staff approve or reject the profile changes members ask for in the app. */
 class ProfileChangesController extends Controller
 {
-    use RespondsWithAlerts;
-
     public function __construct(private readonly ApplyProfileChanges $changes)
     {
-        $this->middleware('permission:التقارير')->except(['appRequests', 'approveApp', 'declineApp']);
-        $this->middleware('permission:المستخدمين')->only(['appRequests', 'approveApp', 'declineApp']);
+        $this->middleware('permission:المستخدمين');
     }
-
-    // Website requests (searched_data)
-
-    public function approveWebsite(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'member_id' => ['required', 'integer'],
-            'ssn' => ['nullable', 'digits:14'],
-            'birthdate' => ['nullable', 'date'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'mobile_no' => ['nullable', 'regex:/^01[0-9]{9}$/'],
-        ]);
-
-        try {
-            $id = $this->changes->fromWebsite((int) $data['member_id'], collect($data)->except('member_id')->all());
-        } catch (MemberException $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 400);
-        }
-
-        return response()->json(['status' => true, 'message' => 'تم تحديث البيانات بنجاح', 'id' => $id]);
-    }
-
-    public function deleteWebsite(SearchedData $request)
-    {
-        $request->delete();
-
-        return $this->success('تم الحذف بنجاح');
-    }
-
-    // OCR scans (ocr_data)
-
-    public function approveOcr(OcrData $scan)
-    {
-        return $this->attempt(fn () => $this->changes->fromOcr($scan), 'تم التحديث بنجاح');
-    }
-
-    public function deleteOcr(OcrData $scan)
-    {
-        $scan->delete();
-
-        return $this->success('تم الحذف بنجاح');
-    }
-
-    // Mobile app requests (user_update_stagings)
 
     public function appRequests()
     {

@@ -50,10 +50,10 @@ class AccessControlTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_staff_without_reports_permission_cannot_approve_member_data(): void
+    public function test_staff_without_users_permission_cannot_approve_member_data(): void
     {
         $this->actingAs($this->staff())
-            ->post('/admin/searched_data/approve', ['member_id' => 1, 'ssn' => '29001011234567'])
+            ->post('/admin/users/update_request', ['member_id' => 1, 'ssn' => '29001011234567'])
             ->assertForbidden();
     }
 

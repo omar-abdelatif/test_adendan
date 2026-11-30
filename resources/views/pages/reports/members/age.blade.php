@@ -15,7 +15,7 @@
     $message = $age['message'];
 @endphp
 
-    <div class="nb-split">
+    <div class="nb-stack">
         <div class="nb-stack">
             <x-nb.card title="بحث بسنة الميلاد" icon="search">
                 <form action="{{ route('reports.members') }}" method="GET" class="nb-row" style="align-items: flex-end">

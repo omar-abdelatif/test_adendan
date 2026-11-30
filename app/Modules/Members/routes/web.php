@@ -30,14 +30,9 @@ Route::prefix('reports')->controller(MemberReportsController::class)->group(func
     Route::get('location', 'locations')->name('reports.location');
     Route::get('incomplete', 'incomplete')->name('reports.incompete');
     Route::get('associates', 'associates')->name('reports.associates');
-    Route::get('subscribers_data', 'pendingChanges')->name('reports.subscribersData');
 });
 
 Route::controller(ProfileChangesController::class)->group(function () {
-    Route::post('reports/subscribers_data_ocr/approve/{scan}', 'approveOcr')->name('reports.search.approve');
-    Route::post('searched_data/approve', 'approveWebsite')->name('search.approve');
-    Route::delete('searched_data/delete/{request}', 'deleteWebsite')->name('search.delete');
-    Route::delete('searched_data/delete_ocr/{scan}', 'deleteOcr')->name('search.ocr.delete');
     Route::get('users/update_requests', 'appRequests')->name('reports.updateRequests');
     Route::post('users/update_request', 'approveApp')->name('user.updateRequest');
     Route::delete('users/decline_update_request/{staging}', 'declineApp')->name('user.declineUpdateRequest');

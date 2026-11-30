@@ -1,8 +1,10 @@
 @php
     $groups = [
         ['id' => 'ssn', 'label' => 'ناقص الرقم القومي', 'icon' => 'credit-card', 'rows' => $incompleteSSN, 'count' => $incompleteSSNCount, 'field' => 'ssn', 'head' => 'الرقم القومي'],
+        ['id' => 'wrong-ssn', 'label' => 'رقم قومي مش 14 رقم', 'icon' => 'alert-triangle', 'rows' => $wrongSSN, 'count' => $wrongSSN->count(), 'field' => 'ssn', 'head' => 'الرقم القومي المسجل'],
         ['id' => 'mobile', 'label' => 'ناقص رقم المحمول', 'icon' => 'phone', 'rows' => $incompleteMobile, 'count' => $incompleteMobileCount, 'field' => 'mobile_no', 'head' => 'رقم المحمول'],
         ['id' => 'address', 'label' => 'ناقص العنوان', 'icon' => 'map-pin', 'rows' => $incompleteAddress, 'count' => $incompleteAddressCount, 'field' => 'address', 'head' => 'العنوان'],
+        ['id' => 'birthdate', 'label' => 'ناقص تاريخ الميلاد', 'icon' => 'calendar', 'rows' => $incompleteBirthdate, 'count' => $incompleteBirthdate->count(), 'field' => 'birthdate', 'head' => 'تاريخ الميلاد'],
     ];
 @endphp
 @extends('layouts.master')

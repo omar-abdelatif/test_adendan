@@ -1,6 +1,8 @@
 @php
-    $currentRemaining = $sumTotalCurrentSubscriptionDues - $sumTotalCurrentSubscriptionDuesPaid;
+    $currentRemaining = $sumTotalCurrentSubscriptionDuesLeft;
     $currentPercent = $sumTotalCurrentSubscriptionDues > 0 ? (int) floor($sumTotalCurrentSubscriptionDuesPaid / $sumTotalCurrentSubscriptionDues * 100) : 0;
+    // Items are years (2026) and older spans (من 2019 الى 2021): the year a payment reaches is its last one.
+    $lastYear = fn ($payments) => $payments->map(fn ($p) => preg_match_all('/\d{4}/', (string) $p->item, $years) ? (int) end($years[0]) : null)->max();
     $phone = fn ($n) => $n ? '0'.ltrim((string) $n, '0') : '—';
 @endphp
 @extends('layouts.master')
@@ -58,7 +60,7 @@
                             <td class="nb-strong">{{ $subscriber->name }}</td>
                             <td class="nb-num" dir="ltr">{{ $phone($subscriber->mobile_no) }}</td>
                             <td class="nb-in" data-order="{{ $payments->sum('amount') }}"><x-nb.money :value="$payments->sum('amount')" /></td>
-                            <td>{{ $payments->max('item') ?? '—' }}</td>
+                            <td class="nb-num">{{ $lastYear($payments) ?? '—' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

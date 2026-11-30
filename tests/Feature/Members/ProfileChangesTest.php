@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Members;
 
-use App\Models\OcrData;
-use App\Models\SearchedData;
 use App\Models\Subscribers;
 use App\Models\UserUpdateStaging;
+use App\Modules\Members\Application\Queries\MemberReports;
+use App\Modules\Members\Domain\MemberStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\ActsAsStaff;
@@ -14,41 +14,6 @@ use Tests\TestCase;
 class ProfileChangesTest extends TestCase
 {
     use ActsAsStaff, RefreshDatabase;
-
-    public function test_staff_approve_a_website_request(): void
-    {
-        $this->actingAsStaff('التقارير');
-        $member = Subscribers::factory()->create(['address' => null]);
-        $request = SearchedData::create(['member_id' => $member->member_id, 'address' => 'العنوان الجديد']);
-
-        $this->postJson('/admin/searched_data/approve', ['member_id' => $member->member_id, 'address' => 'العنوان الجديد'])
-            ->assertOk()->assertJson(['status' => true, 'id' => $request->id]);
-
-        $this->assertSame('العنوان الجديد', $member->fresh()->address);
-        $this->assertSame(0, SearchedData::count());
-    }
-
-    public function test_ocr_scan_updates_the_member_with_the_same_national_id(): void
-    {
-        $this->actingAsStaff('التقارير');
-        $member = Subscribers::factory()->create(['ssn' => 29001011234567, 'address' => 'قديم']);
-        $scan = OcrData::create(['name' => 'اسم', 'nid' => '29001011234567', 'address' => 'من البطاقة', 'birth_date' => '1990-01-01', 'mobile' => '01099999999']);
-
-        $this->post("/admin/reports/subscribers_data_ocr/approve/{$scan->id}")->assertSessionHas('alert-type', 'success');
-
-        $this->assertSame('من البطاقة', $member->fresh()->address);
-        $this->assertSame(0, OcrData::count());
-    }
-
-    public function test_ocr_scan_without_a_matching_member_is_kept(): void
-    {
-        $this->actingAsStaff('التقارير');
-        $scan = OcrData::create(['name' => 'اسم', 'nid' => '29001011234567', 'address' => 'x', 'birth_date' => '1990-01-01', 'mobile' => '01099999999']);
-
-        $this->post("/admin/reports/subscribers_data_ocr/approve/{$scan->id}")->assertSessionHas('alert-type', 'error');
-
-        $this->assertSame(1, OcrData::count());
-    }
 
     public function test_app_request_is_applied_only_when_one_is_waiting(): void
     {
@@ -183,7 +148,7 @@ class ProfileChangesTest extends TestCase
     public function test_where_members_live_their_ages_and_jobs_are_tabs_of_one_page(): void
     {
         $this->actingAsStaff('التقارير', 'المستخدمين');
-        Subscribers::factory()->create(['name' => 'سيد مهندس', 'job' => 'مهندس', 'address' => 'أسوان']);
+        Subscribers::factory()->create(['name' => 'سيد مهندس', 'job' => 'مهندس', 'address' => 'أسوان', 'membership_type' => 'إنتساب']);
 
         $this->get('/admin/reports/members?tab=jobs&search=مهندس')
             ->assertOk()
@@ -195,6 +160,40 @@ class ProfileChangesTest extends TestCase
         $this->get('/admin/reports/jobs?search=مهندس')->assertRedirect(route('reports.members', ['tab' => 'jobs', 'search' => 'مهندس']));
         $this->get('/admin/reports/location?address=أسوان')->assertRedirect(route('reports.members', ['tab' => 'location', 'address' => 'أسوان']));
         $this->get('/admin/reports/age')->assertRedirect(route('reports.members', ['tab' => 'age']));
+        $this->get('/admin/reports/associates')->assertRedirect(route('reports.members', ['tab' => 'associates']));
+        $this->get('/admin/reports/members?tab=associates')->assertOk()->assertSee('كل المنتسبين')->assertSee('سيد مهندس');
+    }
+
+    public function test_searching_a_birth_year_finds_that_year(): void
+    {
+        $this->actingAsStaff('التقارير');
+        Subscribers::factory()->create(['name' => 'مواليد خمسين', 'birthdate' => '1950-05-01']);
+
+        // 1950 and 2000 also read as times of day (19:50, 20:00).
+        $this->get('/admin/reports/members?tab=age&birthdate=1950')->assertOk()->assertSee('مواليد خمسين');
+        $this->get('/admin/reports/members?tab=age&birthdate=2000')->assertOk()->assertDontSee('مواليد خمسين');
+    }
+
+    public function test_the_review_screen_is_gone(): void
+    {
+        $this->actingAsStaff('التقارير', 'المستخدمين');
+
+        $this->get('/admin/reports/subscribers_data')->assertNotFound();
+        $this->get('/admin/reports/incomplete')->assertOk()->assertDontSee('بيانات للمراجعة');
+    }
+
+    public function test_incomplete_data_lists_wrong_national_ids_and_missing_birth_dates(): void
+    {
+        $this->actingAsStaff('التقارير');
+        Subscribers::factory()->create(['name' => 'رقمه ناقص', 'ssn' => 12345, 'birthdate' => null]);
+        Subscribers::factory()->create(['ssn' => null, 'birthdate' => null, 'status' => MemberStatus::Deceased->value]);
+
+        $report = app(MemberReports::class)->incomplete();
+
+        $this->assertSame(['رقمه ناقص'], $report['wrongSSN']->pluck('name')->all());
+        $this->assertCount(1, $report['incompleteBirthdate']);
+        $this->assertCount(0, $report['incompleteSSN']);
+        $this->get('/admin/reports/incomplete')->assertOk()->assertSee('رقمه ناقص');
     }
 
     public function test_member_report_pages_render(): void
@@ -202,7 +201,7 @@ class ProfileChangesTest extends TestCase
         $this->actingAsStaff('التقارير', 'المستخدمين');
         Subscribers::factory()->create(['job' => 'مهندس', 'birthdate' => '1990-05-01', 'address' => 'أسوان']);
 
-        foreach (['reports/members?tab=jobs&search=مهندس', 'reports/members', 'reports/members?tab=age&birthdate=1990-01-01', 'reports/members?tab=location&address=أسوان', 'reports/incomplete', 'reports/associates', 'reports/subscribers_data', 'users/update_requests'] as $page) {
+        foreach (['reports/members?tab=jobs&search=مهندس', 'reports/members', 'reports/members?tab=age&birthdate=1990-01-01', 'reports/members?tab=location&address=أسوان', 'reports/incomplete', 'reports/members?tab=associates', 'users/update_requests'] as $page) {
             $this->get('/admin/'.$page)->assertOk();
         }
     }

@@ -3,12 +3,17 @@
         'location' => ['السكن', 'map-pin'],
         'age' => ['السن', 'calendar'],
         'jobs' => ['الوظائف', 'briefcase'],
+        'associates' => ['المنتسبين', 'user-check'],
     ];
 @endphp
 @extends('layouts.master')
-@section('title', 'السكن والسن والوظائف')
+@section('title', 'السكن والسن والوظائف والمنتسبين')
 @section('content')
-    <x-nb.page title="السكن والسن والوظائف" subtitle="الأعضاء ساكنين فين، أعمارهم، وبيشتغلوا إيه" :crumbs="['التقارير']" />
+    <x-nb.page title="السكن والسن والوظائف والمنتسبين" subtitle="الأعضاء ساكنين فين، أعمارهم، بيشتغلوا إيه، ومين منهم منتسب" :crumbs="['التقارير']">
+        <x-slot:actions>
+            <x-nb.button variant="ghost" icon="printer" onclick="window.print()">طباعة</x-nb.button>
+        </x-slot:actions>
+    </x-nb.page>
 
     <x-nb.card flush>
         <div class="nb-tabs" data-nb-tabs role="tablist">
