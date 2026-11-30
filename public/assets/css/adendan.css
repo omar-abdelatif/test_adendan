@@ -362,7 +362,7 @@ body.nb a.nb-chip.is-on { color: #FFFFFF; }
 .nb-table-wrap { overflow-x: auto; }
 .nb-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
 .nb-table thead th {
-    text-align: start;
+    text-align: center;
     font-size: 12.5px;
     font-weight: 800;
     color: var(--nb-muted);
@@ -373,18 +373,16 @@ body.nb a.nb-chip.is-on { color: #FFFFFF; }
 }
 .nb-table thead th:first-child { border-start-start-radius: 12px; }
 .nb-table thead th:last-child { border-start-end-radius: 12px; }
-.nb-table tbody td { padding: 11px 14px; border-bottom: 1px solid var(--nb-line); vertical-align: middle; color: var(--nb-ink); }
+.nb-table tbody td { text-align: center; padding: 11px 14px; border-bottom: 1px solid var(--nb-line); vertical-align: middle; color: var(--nb-ink); }
 .nb-table tbody tr:hover td { background: #FBF6EA; }
 .nb-table tbody tr:last-child td { border-bottom: 0; }
-.nb-table tfoot td { padding: 12px 14px; background: var(--nb-sand); font-weight: 800; border-top: 1px solid var(--nb-border); }
-.nb-table .is-center { text-align: center; }
-/* A phone number reads left to right but lines up with its header like every other cell. */
-.nb-table td[dir="ltr"] { text-align: right; }
-.nb-table .is-actions { text-align: end; width: 1%; white-space: nowrap; }
-.nb-table .nb-cell-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nb-table tfoot td { text-align: center; padding: 12px 14px; background: var(--nb-sand); font-weight: 800; border-top: 1px solid var(--nb-border); }
+.nb-table .is-actions { width: 1%; white-space: nowrap; }
+.nb-table td :is(.nb-chips, .nb-row) { justify-content: center; }
+.nb-table .nb-cell-main { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
 .nb-table .nb-cell-main strong { display: block; font-weight: 800; white-space: nowrap; }
 .nb-table .nb-cell-main small { display: block; color: var(--nb-muted); font-size: 12.5px; }
-.nb-thumb { width: 54px; height: 40px; border-radius: 10px; object-fit: cover; display: block; background: var(--nb-sand); }
+.nb-thumb { width: 54px; height: 40px; border-radius: 10px; object-fit: cover; display: block; margin-inline: auto; background: var(--nb-sand); }
 .nb-card .nb-table thead th:first-child, .nb-card .nb-table thead th:last-child { border-radius: 0; }
 
 /* DataTables 1.13 (engine only, styled here) */
@@ -426,9 +424,9 @@ body.nb a.nb-chip.is-on { color: #FFFFFF; }
 .dataTables_paginate .ellipsis { padding: 0 4px; color: var(--nb-muted); }
 .dataTables_processing { position: absolute; inset-inline: 0; top: 60px; margin: auto; width: 180px; text-align: center; padding: 10px; background: var(--nb-card); border: 1px solid var(--nb-border); border-radius: 12px; box-shadow: var(--nb-shadow); font-weight: 700; z-index: 2; }
 .dataTables_empty { text-align: center !important; color: var(--nb-muted) !important; padding: 34px 14px !important; }
-table.dataTable thead th:is(.sorting, .sorting_asc, .sorting_desc) { cursor: pointer; }
-/* The arrow sits beside the header's text, so it never looks like the next column's. */
-table.dataTable thead th:is(.sorting, .sorting_asc, .sorting_desc)::after { display: inline-block; margin-inline-start: 6px; font-size: 10px; opacity: .45; content: '▲▼'; letter-spacing: -2px; }
+table.dataTable thead th:is(.sorting, .sorting_asc, .sorting_desc) { cursor: pointer; padding-inline: 24px; }
+/* The arrow sits beside the header's text and takes no width, so the text itself stays centred. */
+table.dataTable thead th:is(.sorting, .sorting_asc, .sorting_desc)::after { display: inline-block; width: 0; white-space: nowrap; position: relative; inset-inline-start: 6px; font-size: 10px; opacity: .45; content: '▲▼'; letter-spacing: -2px; }
 table.dataTable thead th.sorting_asc::after { content: '▲'; opacity: .9; color: var(--nb-teal); }
 table.dataTable thead th.sorting_desc::after { content: '▼'; opacity: .9; color: var(--nb-teal); }
 table.dataTable td.dt-control { cursor: pointer; width: 34px; text-align: center; }

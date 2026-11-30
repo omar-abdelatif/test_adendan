@@ -28,7 +28,7 @@
                     @foreach ($users as $user)
                         <tr>
                             <td><div class="nb-cell-main"><x-nb.avatar :name="$user->name" :src="$user->avatar ? asset('assets/images/users/'.$user->avatar) : null" size="sm" tone="teal" /><strong>{{ $user->name }}</strong></div></td>
-                            <td dir="ltr" style="text-align: right">{{ $user->email }}</td>
+                            <td dir="ltr">{{ $user->email }}</td>
                             <td>
                                 <div class="nb-chips">
                                     @forelse ($user->roles as $role)
