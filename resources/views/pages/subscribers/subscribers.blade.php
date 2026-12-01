@@ -10,7 +10,7 @@
         ['can' => $user->hasRole('master'), 'group' => 'excel', 'modal' => '#bulk-members', 'icon' => 'upload', 'label' => 'إضافة مشتركين من إكسل', 'text' => 'ملف إكسل بنفس أعمدة فورم المشترك الجديد'],
         ['can' => $user->hasRole('master'), 'group' => 'excel', 'modal' => '#bulk-dues-file', 'icon' => 'file-plus', 'label' => 'إضافة مستحقات من إكسل', 'text' => 'مستحقات لكل عضو برقم عضويته'],
         ['can' => $user->hasRole('master'), 'group' => 'excel', 'modal' => '#bulk-transactions', 'icon' => 'repeat', 'label' => 'توليد معاملات دفع من إكسل', 'text' => 'لتسجيل مدفوعات قديمة مرة واحدة'],
-        ['can' => $user->hasRole('master'), 'group' => 'app', 'modal' => '#generate-passwords', 'icon' => 'lock', 'label' => 'كلمات سر للتطبيق', 'text' => 'لكل عضو لسه معندوش كلمة سر، وبتوصله في رسالة SMS', 'danger' => true],
+        ['can' => $user->hasRole('master'), 'group' => 'app', 'modal' => '#generate-passwords', 'icon' => 'lock', 'label' => 'كلمات سر للتطبيق', 'text' => 'لكل عضو لسه معندوش كلمة سر، وبتنزل لك في ملف', 'danger' => true],
     ])->where('can', true);
     $bulkGroups = ['dues' => 'مديونيات على كل الأعضاء', 'excel' => 'استيراد من ملف إكسل', 'app' => 'حسابات التطبيق'];
 @endphp
@@ -177,8 +177,10 @@
         <x-nb.modal id="generate-passwords" title="كلمات سر للتطبيق" icon="lock" size="sm" danger>
             <div class="nb-confirm">
                 <span class="nb-confirm__icon" aria-hidden="true"><i data-feather="alert-triangle"></i></span>
-                <strong>هتتعمل كلمة سر لكل عضو لسه معندوش، وهتوصله في رسالة SMS.</strong>
-                <span class="nb-muted">الأعضاء اللي عندهم كلمة سر مش هيتأثروا.</span>
+                <strong>هتتعمل كلمة سر لكل عضو لسه معندوش، وهتنزل لك كلها في ملف.</strong>
+                <span class="nb-muted">مفيش رسايل هتتبعت. كلمات السر بتظهر في الملف ده بس، فاحفظه في مكان أمان وماتقفلش الصفحة لحد ما ينزل.</span>
+                <label><input type="checkbox" id="generate-passwords-unused"> كلمة سر جديدة كمان للي عندهم ومش فاتحين التطبيق دلوقتي (القديمة هتبطل)</label>
+                <span class="nb-muted" id="generate-passwords-progress" role="status"></span>
             </div>
             <x-slot:footer>
                 <button type="button" class="nb-btn nb-btn--ghost" data-nb-close>إلغاء</button>
@@ -310,13 +312,51 @@
                     .fail(() => nbToast('مقدرناش نجيب قيمة الاشتراك للسنة دي', 'error'));
             });
 
-            // new passwords for every member
-            $('#generate-passwords-go').on('click', function () {
+            // New app passwords, a batch per request. They are readable only now, so whatever
+            // was made is downloaded even when a later batch fails; the rest can be run again.
+            const passwordsFile = (members) => {
+                const text = (v) => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+                const number = (v) => v ? '"=""' + String(v).replace(/\D/g, '') + '"""' : ''; // Excel keeps every digit
+                const rows = members.map((m) => [m.member_id, text(m.name), number(m.ssn), number(m.mobile), number(m.password)].join(','));
+                const csv = '\uFEFF' + ['رقم العضوية,الاسم,اسم المستخدم (الرقم القومي),رقم المحمول,كلمة السر', ...rows].join('\r\n');
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+                link.download = 'app-passwords-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv';
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+            };
+            let resumeAt = 0; // after a failure, the next click goes on from the last batch received
+            $('#generate-passwords-unused').on('change', () => { resumeAt = 0; });
+            $('#generate-passwords-go').on('click', async function () {
                 const $b = $(this).prop('disabled', true).text('جاري التوليد…');
-                $.post($b.data('url'))
-                    .done((r) => { nbModal.close('#generate-passwords'); nbToast(`اتولّد ${r.count} كلمة سر جديدة`, 'success'); })
-                    .fail((x) => nbToast(x.responseJSON?.message || 'مقدرناش نكمّل العملية', 'error'))
-                    .always(() => $b.prop('disabled', false).text('أيوه، ولّد كلمات السر'));
+                const $progress = $('#generate-passwords-progress');
+                const unused = $('#generate-passwords-unused').prop('checked') ? 1 : 0;
+                const stay = (e) => { e.preventDefault(); e.returnValue = ''; };
+                const members = [];
+                let after = resumeAt, total = 0, failed = null;
+                window.addEventListener('beforeunload', stay);
+                try {
+                    do {
+                        const batch = await $.post({ url: $b.data('url'), data: { after, unused }, timeout: 60000 });
+                        total = total || batch.total;
+                        members.push(...batch.members);
+                        after = batch.next;
+                        resumeAt = after ?? 0;
+                        $progress.text(`${members.length} من ${total}`);
+                    } while (after !== null);
+                } catch (x) {
+                    failed = x.responseJSON?.message || 'الاتصال بالسيرفر وقف';
+                }
+                window.removeEventListener('beforeunload', stay);
+                if (members.length) passwordsFile(members);
+                $progress.text('');
+                $b.prop('disabled', false).text('أيوه، ولّد كلمات السر');
+                if (failed) {
+                    nbToast(`${failed}. ` + (members.length ? `اتعمل ${members.length} من ${total} ونزلوا في الملف، دوس تاني للباقي` : 'مفيش كلمات سر نزلت'), 'error');
+                    return;
+                }
+                nbModal.close('#generate-passwords');
+                members.length ? nbToast(`اتولّد ${members.length} كلمة سر، والملف نزل`, 'success') : nbToast('كل الأعضاء اللي رقمهم القومي 14 رقم عندهم كلمة سر', 'info');
             });
         });
     </script>

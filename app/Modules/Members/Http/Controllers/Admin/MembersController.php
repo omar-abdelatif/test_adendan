@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CemeteryTomb;
 use App\Models\CostYears;
 use App\Models\Subscribers;
+use App\Modules\Access\Domain\Permissions;
 use App\Modules\Finance\Domain\FiscalCalendar;
 use App\Modules\Members\Application\Actions\IssueAppPasswords;
 use App\Modules\Members\Application\Actions\ManageMember;
@@ -28,6 +29,7 @@ class MembersController extends Controller
     public function __construct()
     {
         $this->middleware('permission:المشتركين');
+        $this->middleware('role:'.Permissions::SUPER_ROLE)->only('issuePasswords');
     }
 
     /** The members page; the list itself loads through table(). */
@@ -122,15 +124,13 @@ class MembersController extends Controller
         return response()->json(['cost' => CostYears::where('year', $year)->value('cost')]);
     }
 
-    /** Gives app passwords (sent by SMS) to members who have none. */
-    public function issuePasswords(IssueAppPasswords $passwords): JsonResponse
+    /** One batch of new app passwords; the page asks again until next is null. */
+    public function issuePasswords(Request $request, IssueAppPasswords $passwords): JsonResponse
     {
-        $count = $passwords->forMembersWithoutPassword();
+        $request->validate(['after' => ['nullable', 'integer', 'min:0'], 'unused' => ['nullable', 'boolean']]);
 
-        return response()->json([
-            'success' => true,
-            'message' => "تم انشاء كلمات السر وإرسالها برسالة لعدد {$count} عضو",
-            'count' => $count,
-        ]);
+        return response()
+            ->json($passwords->batch($request->integer('after'), $request->boolean('unused')))
+            ->header('Cache-Control', 'no-store');
     }
 }
